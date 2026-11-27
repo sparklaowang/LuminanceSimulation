@@ -1,0 +1,209 @@
+{
+  "schema": "lenssim-lens-v1",
+  "meta": {
+    "name": "wide_angle_100fov",
+    "source": "optiland.samples.objectives.WideAngle100FOV",
+    "citation": "A wide-angle lens design with a 100° field of view.  Reference: Milton Laikin, Lens Design, 4th ed., CRC Press, 2007, p. 108.",
+    "purpose": "100° 视场广角镜头（21 面全球面）→ 锥光/Fourier 镜头候选",
+    "surfaces_lens": 19,
+    "reference_efl_mm": 0.6562858923564887,
+    "reference_epd_mm": 0.16407147308912218,
+    "fields": [
+      0.0,
+      35.0,
+      50.0
+    ],
+    "field_kind": "angle_deg",
+    "aperture_rule": "全视场光束落点+0.5 mm（光阑由 EPD=0.1641 mm 反解）",
+    "check": {
+      "efl_ours": 0.655963571273945,
+      "efl_rel_diff": 0.0004911290739259,
+      "bfd_ours": 1.5644113262340444,
+      "epd_ours": 0.16407147308912218,
+      "rays_compared": 263,
+      "rays_max_dev_um": 0.08428113606121475
+    }
+  },
+  "surfaces": [
+    {
+      "radius": 8.0107,
+      "thickness": 0.25,
+      "glass": "N-SK4",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 1.1856,
+      "thickness": 0.9613,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 1.6747,
+      "thickness": 0.3578,
+      "glass": "SF1",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -7.5157,
+      "thickness": 0.2136,
+      "glass": "N-SK4",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 0.9411,
+      "thickness": 0.4146,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -1.7688,
+      "thickness": 0.3333,
+      "glass": "SF1",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -1.5531,
+      "thickness": 0.3863,
+      "glass": "N-SK4",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -2.2281,
+      "thickness": 0.9842,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": null,
+      "thickness": 0.1,
+      "glass": "air",
+      "semi_aperture": 0.22950100022732842,
+      "is_stop": true,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 13.6803,
+      "thickness": 0.14,
+      "glass": "N-SK4",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -3.4279,
+      "thickness": 0.0605,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 20.0257,
+      "thickness": 0.3332,
+      "glass": "N-SK4",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -0.9258,
+      "thickness": 0.4374,
+      "glass": "SF1",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -3.2233,
+      "thickness": 0.2679,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 10.3847,
+      "thickness": 0.14,
+      "glass": "SF1",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 2.4272,
+      "thickness": 0.2609,
+      "glass": "N-SK4",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -3.8828,
+      "thickness": 0.015,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 3.365,
+      "thickness": 0.3167,
+      "glass": "N-SK4",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -14.7547,
+      "thickness": 1.5604,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": null,
+      "thickness": 0.0,
+      "glass": "air",
+      "semi_aperture": Infinity,
+      "is_stop": false,
+      "is_image": true,
+      "comment": ""
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+# =============================================================================
+# 场景 3：近场大光源 —— 圆盘与遮挡屏都远大于像面，光源贴着镜头
+#   conda run -n lenssim python scripts/07_run_scene.py --config configs/scene_near_field.yaml --workers 8
+#
+# 几何（mm）：Ø400 圆盘在 z=-60（离前顶点仅 60 mm，m≈-2.2，像是放大的），
+#   镜头外围一块 Ø600 的不透明环形挡板（内孔 = 前组通光口径 8.85），
+#   接收体是 36×24 全画幅 —— 挡板/光源都远大于像面，没有"从板边绕过去"的缝，
+#   直射光被完全挡住（summary 里直射列恒为 0，可自检）。
+#
+# 四种发光条件（同一个圆盘、同一个基准辐亮度 L=1 W/(m²·sr)）：
+#   (1) lambertian     全方向朗伯
+#   (2) na=0.01        近似平行光（半角 0.573°）
+#   (3) azimuth_dipole φ 方向不对称：L(θ,φ) = L0·(1 + k·sinθ·cosφ)，k=1
+#                      总功率与朗伯相同；但近场下射向镜头的光θ很小，
+#                      所以像面只出现 ±15% 量级的左右差异（物理上必然如此）
+#   (4) 理想化偶极     L(θ,φ) = L0·(1 + 0.9·cosφ)（φ 依赖不随 θ 收敛，非物理，
+#                      只用于放大效应、验证引擎能处理任意 L(θ,φ)）
+#
+# 高精度版本：rays = 2e9（上一轮 2e7 的 100 倍），像元 0.05 mm（720×480）。
+#   单线程约 1.8 µs/条，所以必须用 --workers 并行（12 核机器建议 8~10）。
+# =============================================================================
+version: 1
+name: "near_field_big_source"
+spectrum: "mono:550"
+
+lens:
+  prescription: "../data/cooke_triplet_f50.json"
+  focus:
+    object_distance: 60        # 近场：离前顶点 60 mm
+    mode: geometric_best       # 按这个物距重新对焦（像距 ~153 mm）
+
+baffles:
+  - name: "big_mount"          # Ø600 的挡板：外侧远超 36×24 像面
+    type: annulus
+    z: 0.0
+    r_inner: auto              # 内孔 = 前组通光口径（自动取 8.85 mm）
+    r_outer: 300.0             # 半径 300 mm（约为像面半对角的 14 倍）
+
+sources:
+  - name: "disc_lambertian"
+    type: disc
+    diameter: 400              # Ø400，远大于像面
+    z: -60
+    radiance: 1.0
+    emission: lambertian
+    domain_radius: 14          # 只为统计效率：能成像到 36×24 像面的源区是 |r|≲8.2 mm，
+                               # 取 14 mm 留余量（域外光线落在像面外；权重按域面积归一，
+                               # 已用 40 mm 域的结果核对：中心照度同为 3.0e-3）
+
+  - name: "disc_na001"
+    type: disc
+    diameter: 400
+    z: -60
+    radiance: 1.0
+    emission: {na: 0.01}       # 抽样域会自动按 od·tan(u)+入瞳半径 计算
+
+  - name: "disc_dipole"        # 物理的偶极分布：L = L0*(1 + sinθ*cosφ)
+    type: disc
+    diameter: 400
+    z: -60
+    radiance: 1.0
+    emission:
+      pattern: azimuth_dipole  # 可选 azimuth_dipole / azimuth_quadrupole / cosine_power / elliptical
+      k: 1.0
+    domain_radius: 14
+
+  - name: "disc_dipole_ideal"  # 理想化：φ 依赖不随 θ 收敛，纯为放大效应
+    type: disc
+    diameter: 400
+    z: -60
+    radiance: 1.0
+    emission:
+      expr: "1 + 0.9*cos(phi)"
+    domain_radius: 14
+
+receivers:
+  - name: "sensor_135"
+    z: auto
+    size: [36, 24]
+    bin: 0.05                  # 高分辨率：0.05 mm 像元 -> 720×480
+    center: [0, 0]
+
+runs:
+  - {source: disc_lambertian, receiver: sensor_135, label: 1_lambertian}
+  - {source: disc_na001, receiver: sensor_135, label: 2_na001}
+  - {source: disc_dipole, receiver: sensor_135, label: 3_dipole}
+  - {source: disc_dipole_ideal, receiver: sensor_135, label: 4_dipole_ideal}
+
+simulation:
+  rays: 2000000000            # 2e9 = 上一轮 2e7 的 100 倍
+  chunk: 1000000
+  seed: 2024
+  direct_light: true          # 有挡板时应恒为 0（用于验证直射光真的被挡住）
+  inflate: 1.03

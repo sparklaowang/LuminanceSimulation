@@ -1,0 +1,80 @@
+﻿# =============================================================================
+# 场景 4：虚焦切片 —— 物在 z=-60（离镜头 60 mm），但接收器仍放在"300 mm 物距的相聚"
+#   conda run -n lenssim python scripts/07_run_scene.py --config configs/scene_defocus.yaml --workers 8
+#
+# 与场景 3 的区别：
+#   * 镜头**不对焦到 60 mm**（否则像距 152.76 mm）；接收器保持 z=69.6588（= 300 mm 物距
+#     时的像面，像距 51.6898 mm）。于是探测器切在会聚光束的中途 —— 一片虚焦模糊。
+#   * 切片处的等效放大率 ≈ 0.806（而非合焦时的 2.207），所以 36 mm 像宽对应物方 ≈ 44 mm；
+#     圆盘取 Ø60 刚好覆盖视野（含 ±3.2 mm 的弥散），挡板外径只需盖住能落到像面的直射光。
+# =============================================================================
+version: 1
+name: "defocus_slice_z69"
+spectrum: "mono:550"
+
+lens:
+  prescription: "../data/cooke_triplet_f50.json"
+  focus:
+    object_distance: 60      # 光源在 z=-60
+    mode: none               # 不重新对焦：保留 300 mm 物距的工作点（像距 51.6898）
+
+baffles:
+  - name: "mount"            # 只要盖住"能绕过镜头打到像面"的那圈就够，不必做到 Ø600
+    type: annulus
+    z: 0.0
+    r_inner: auto            # = 前组通光口径 8.85 mm
+    r_outer: 25.0            # 半径 25 mm：r>25 的直射光落点已在 36×24 之外
+
+sources:
+  - name: "disc_lambertian"
+    type: disc
+    diameter: 60             # Ø60：切片视野 ±22 mm + 弥散余量
+    z: -60
+    radiance: 1.0
+    emission: lambertian
+    domain_radius: 30        # 能落到 36×24 上的源区约 |r|<23 mm
+
+  - name: "disc_na001"
+    type: disc
+    diameter: 60
+    z: -60
+    radiance: 1.0
+    emission: {na: 0.01}
+
+  - name: "disc_dipole"
+    type: disc
+    diameter: 60
+    z: -60
+    radiance: 1.0
+    emission:
+      pattern: azimuth_dipole
+      k: 1.0
+    domain_radius: 30
+
+  - name: "disc_dipole_ideal"
+    type: disc
+    diameter: 60
+    z: -60
+    radiance: 1.0
+    emission:
+      expr: "1 + 0.9*cos(phi)"
+    domain_radius: 30
+
+receivers:
+  - name: "sensor_135"
+    z: 69.6588               # = 300 mm 物距时的像面（像距 51.6898）
+    size: [36, 24]
+    bin: 0.1
+
+runs:
+  - {source: disc_lambertian, receiver: sensor_135, label: 1_lambertian}
+  - {source: disc_na001, receiver: sensor_135, label: 2_na001}
+  - {source: disc_dipole, receiver: sensor_135, label: 3_dipole}
+  - {source: disc_dipole_ideal, receiver: sensor_135, label: 4_dipole_ideal}
+
+simulation:
+  rays: 200000000
+  chunk: 1000000
+  seed: 2024
+  direct_light: true
+  inflate: 1.03

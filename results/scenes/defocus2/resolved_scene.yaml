@@ -1,0 +1,140 @@
+version: 1
+name: defocus2
+spectrum: mono:550
+lens:
+  prescription: ../data/cooke_triplet_f50.json
+  focus:
+    object_distance: 5
+    mode: none
+baffles:
+- name: mount
+  type: annulus
+  z: 0.0
+  r_inner: auto
+  r_outer: 20.0
+sources:
+- name: disc_lambertian
+  type: disc
+  diameter: 30
+  z: -5
+  radiance: 1.0
+  emission: lambertian
+  domain_radius: 12
+- name: disc_na001
+  type: disc
+  diameter: 30
+  z: -5
+  radiance: 1.0
+  emission:
+    na: 0.01
+- name: disc_dipole
+  type: disc
+  diameter: 30
+  z: -5
+  radiance: 1.0
+  emission:
+    pattern: azimuth_dipole
+    k: 1.0
+  domain_radius: 12
+- name: disc_dipole_ideal
+  type: disc
+  diameter: 30
+  z: -5
+  radiance: 1.0
+  emission:
+    expr: 1 + 0.9*cos(phi)
+  domain_radius: 12
+receivers:
+- name: sensor_135
+  z: 69.6588
+  size:
+  - 36
+  - 24
+  bin: 0.2
+runs:
+- source: disc_lambertian
+  receiver: sensor_135
+  label: 1_lambertian
+- source: disc_na001
+  receiver: sensor_135
+  label: 2_na001
+- source: disc_dipole
+  receiver: sensor_135
+  label: 3_dipole
+- source: disc_dipole_ideal
+  receiver: sensor_135
+  label: 4_dipole_ideal
+simulation:
+  rays: 100000000
+  chunk: 1000000
+  seed: 2024
+  direct_light: true
+  inflate: 1.03
+_resolved:
+  image_distance_mm: 42.20778
+  image_plane_z_mm: 60.17675
+  front_clear_radius_mm: 8.85
+  focus:
+    scale: 1.0
+    object_distance: 5.0
+    mode: none
+    image_distance: 42.20778
+  baffles:
+  - kind: annulus
+    name: mount
+    r_inner: 8.85
+    r_outer: 20.0
+    z: 0.0
+  runs:
+  - source: disc_lambertian
+    receiver: sensor_135
+    baffles: true
+    label: 1_lambertian
+  - source: disc_na001
+    receiver: sensor_135
+    baffles: true
+    label: 2_na001
+  - source: disc_dipole
+    receiver: sensor_135
+    baffles: true
+    label: 3_dipole
+  - source: disc_dipole_ideal
+    receiver: sensor_135
+    baffles: true
+    label: 4_dipole_ideal
+  sources_resolved:
+    disc_lambertian:
+      name: disc_lambertian
+      type: disc
+      diameter: 30
+      z: -5
+      radiance: 1.0
+      emission: lambertian
+      domain_radius: 12
+    disc_na001:
+      name: disc_na001
+      type: disc
+      diameter: 30
+      z: -5
+      radiance: 1.0
+      emission:
+        na: 0.01
+    disc_dipole:
+      name: disc_dipole
+      type: disc
+      diameter: 30
+      z: -5
+      radiance: 1.0
+      emission:
+        pattern: azimuth_dipole
+        k: 1.0
+      domain_radius: 12
+    disc_dipole_ideal:
+      name: disc_dipole_ideal
+      type: disc
+      diameter: 30
+      z: -5
+      radiance: 1.0
+      emission:
+        expr: 1 + 0.9*cos(phi)
+      domain_radius: 12

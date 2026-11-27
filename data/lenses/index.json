@@ -1,0 +1,122 @@
+{
+  "schema": "lenssim-lens-index-v1",
+  "source": "optiland 0.6.3 samples.objectives（公开示例处方，仅做格式转换）",
+  "note": "机械半口径由全视场光束落点反推(+0.5 mm)；光阑由参考 EPD 反解",
+  "lenses": {
+    "wide_angle_100fov": {
+      "file": "wide_angle_100fov.json",
+      "reference_efl_mm": 0.6562858923564887,
+      "reference_epd_mm": 0.16407147308912218,
+      "fields": [
+        0.0,
+        35.0,
+        50.0
+      ],
+      "field_kind": "angle_deg",
+      "purpose": "100° 视场广角镜头（21 面全球面）→ 锥光/Fourier 镜头候选",
+      "citation": "A wide-angle lens design with a 100° field of view.  Reference: Milton Laikin, Lens Design, 4th ed., CRC Press, 2007, p. 108.",
+      "aperture_rule": "全视场光束落点+0.5 mm（光阑由 EPD=0.1641 mm 反解）",
+      "check": {
+        "efl_ours": 0.655963571273945,
+        "efl_rel_diff": 0.0004911290739259,
+        "bfd_ours": 1.5644113262340444,
+        "epd_ours": 0.16407147308912218,
+        "rays_compared": 263,
+        "rays_max_dev_um": 0.08428113606121475
+      },
+      "surfaces_lens": 19
+    },
+    "wide_angle_170fov": {
+      "file": "wide_angle_170fov.json",
+      "reference_efl_mm": 0.20505353034355128,
+      "reference_epd_mm": 0.1139186279686396,
+      "fields": [
+        0.0,
+        60.0,
+        85.0
+      ],
+      "field_kind": "angle_deg",
+      "purpose": "170° 视场 f/1.8 微型镜头 → 超大角锥光候选",
+      "citation": "A 170-degree FOV, f/1.8 camera lens.  Reference: Milton Laikin, Lens Design, 4th ed., CRC Press, 2007, p. 114.",
+      "aperture_rule": "全视场光束落点+0.5 mm（光阑由 EPD=0.1139 mm 反解）",
+      "check": {
+        "efl_ours": 0.20494836523081517,
+        "efl_rel_diff": 0.000512866628338049,
+        "bfd_ours": 0.8320814218183642,
+        "epd_ours": 0.11391862796863961,
+        "rays_compared": 131,
+        "rays_max_dev_um": 0.03845215256124345
+      },
+      "surfaces_lens": 17
+    },
+    "petzval_f14": {
+      "file": "petzval_f14.json",
+      "reference_efl_mm": 50.58453173454362,
+      "reference_epd_mm": 36.131808381816874,
+      "fields": [
+        0.0,
+        3.5,
+        7.0
+      ],
+      "field_kind": "angle_deg",
+      "purpose": "Petzval f/1.4：大孔径小视场，适合照度/相对照度验证",
+      "citation": "Petzval lens f/1.4.  Reference: Milton Laikin, Lens Design, 4th ed., CRC Press, 2007, p. 75.",
+      "aperture_rule": "全视场光束落点+0.5 mm（光阑由 EPD=36.1318 mm 反解）",
+      "check": {
+        "efl_ours": 50.541393304717765,
+        "efl_rel_diff": 0.0008527988368506323,
+        "bfd_ours": 10.170794790739313,
+        "epd_ours": 36.131808381816874,
+        "rays_compared": 362,
+        "rays_max_dev_um": 0.3647506812619209
+      },
+      "surfaces_lens": 9
+    },
+    "double_gauss": {
+      "file": "double_gauss.json",
+      "reference_efl_mm": 100.00374787083724,
+      "reference_epd_mm": 20.00074957416745,
+      "fields": [
+        0.0,
+        10.0,
+        14.0
+      ],
+      "field_kind": "angle_deg",
+      "purpose": "双高斯：通用成像基准",
+      "citation": "A Double Gauss lens design.",
+      "aperture_rule": "全视场光束落点+0.5 mm（光阑由 EPD=20.0007 mm 反解）",
+      "check": {
+        "efl_ours": 99.98189307962596,
+        "efl_rel_diff": 0.00021853972152630075,
+        "bfd_ours": 61.44991152446598,
+        "epd_ours": 20.00074957416745,
+        "rays_compared": 398,
+        "rays_max_dev_um": 0.14922057818621498
+      },
+      "surfaces_lens": 11
+    },
+    "projection_120fov": {
+      "file": "projection_120fov.json",
+      "reference_efl_mm": 1.1233506799713024,
+      "reference_epd_mm": 0.4011966714183223,
+      "fields": [
+        0.0,
+        42.0,
+        60.0
+      ],
+      "field_kind": "angle_deg",
+      "purpose": "120° 投影镜头（超短焦结构）",
+      "citation": "A 120-degree FOV projection lens design.  Reference: Milton Laikin, Lens Design, 4th ed., CRC Press, 2007, p. 110.",
+      "aperture_rule": "全视场光束落点+0.5 mm（光阑由 EPD=0.4012 mm 反解）",
+      "check": {
+        "efl_ours": 1.1228890060195258,
+        "efl_rel_diff": 0.00041097936735878804,
+        "bfd_ours": 2.007030419871182,
+        "epd_ours": 0.4011966714183223,
+        "rays_compared": 212,
+        "rays_max_dev_um": 0.021828933446492966
+      },
+      "surfaces_lens": 24
+    }
+  }
+}

@@ -1,0 +1,17 @@
+# conda env create -f environment.yml
+# conda run -n lenssim python scripts/01_validate_system.py
+name: lenssim
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - matplotlib
+  - pandas
+  - pip
+  - pip:
+      # 开源光学设计件：处方/玻璃色散/近轴量/交叉校验
+      - rayoptics>=0.9.5
+      - opticalglass>=1.0.6
+      - optiland>=0.5

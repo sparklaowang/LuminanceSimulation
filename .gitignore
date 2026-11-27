@@ -1,0 +1,11 @@
+# Python 编译缓存（含 numba 的 .nbc/.nbi）
+__pycache__/
+*.py[cod]
+*.nbc
+*.nbi
+
+# 源码备份压缩包（内容已解压入库，不重复提交）
+LuminanceSimulate.zip
+
+# IDE 暂存
+.canvas-staging/

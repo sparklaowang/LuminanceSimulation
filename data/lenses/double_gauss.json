@@ -1,0 +1,137 @@
+{
+  "schema": "lenssim-lens-v1",
+  "meta": {
+    "name": "double_gauss",
+    "source": "optiland.samples.objectives.DoubleGauss",
+    "citation": "A Double Gauss lens design.",
+    "purpose": "双高斯：通用成像基准",
+    "surfaces_lens": 11,
+    "reference_efl_mm": 100.00374787083724,
+    "reference_epd_mm": 20.00074957416745,
+    "fields": [
+      0.0,
+      10.0,
+      14.0
+    ],
+    "field_kind": "angle_deg",
+    "aperture_rule": "全视场光束落点+0.5 mm（光阑由 EPD=20.0007 mm 反解）",
+    "check": {
+      "efl_ours": 99.98189307962596,
+      "efl_rel_diff": 0.00021853972152630075,
+      "bfd_ours": 61.44991152446598,
+      "epd_ours": 20.00074957416745,
+      "rays_compared": 398,
+      "rays_max_dev_um": 0.14922057818621498
+    }
+  },
+  "surfaces": [
+    {
+      "radius": 56.20238,
+      "thickness": 8.75,
+      "glass": "N-SSK2",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 152.2858,
+      "thickness": 0.5,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 37.68262,
+      "thickness": 12.5,
+      "glass": "N-SK2",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": null,
+      "thickness": 3.8,
+      "glass": "F5",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 24.2313,
+      "thickness": 16.369445,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": null,
+      "thickness": 13.747957,
+      "glass": "air",
+      "semi_aperture": 6.334457542994587,
+      "is_stop": true,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -28.37731,
+      "thickness": 3.8,
+      "glass": "F5",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": null,
+      "thickness": 11.0,
+      "glass": "N-SK16",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -37.92546,
+      "thickness": 0.5,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 177.41176,
+      "thickness": 7.0,
+      "glass": "N-SK16",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -79.41143,
+      "thickness": 61.487536,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": null,
+      "thickness": 0.0,
+      "glass": "air",
+      "semi_aperture": Infinity,
+      "is_stop": false,
+      "is_image": true,
+      "comment": ""
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "lens": {
+    "image_distance_mm": 152.762036673437,
+    "magnification": -2.20710238706213,
+    "image_plane_z_mm": 170.73100667343698
+  },
+  "rays_per_source": 300000,
+  "bin_mm": 0.25,
+  "rows": [
+    {
+      "source": "1_lambertian",
+      "alive_ours_pct": 92.54633333333334,
+      "alive_opt_pct": 100.0,
+      "both_pct": 92.54633333333334,
+      "d_max_um": 0.15539563641513782,
+      "d_rms_um": 0.09918637388181809,
+      "E_center_ours": 0.0030409519783239636,
+      "E_center_same": 0.0030409519783239636,
+      "E_center_own": 0.0033756434223212763,
+      "P_ours": 2.6054438901109412e-06,
+      "P_same": 2.6054438901109412e-06,
+      "P_own": 2.8274773815753866e-06,
+      "rel_rms_same_pct": 1.2031223074496762
+    },
+    {
+      "source": "2_na001",
+      "alive_ours_pct": 71.09833333333333,
+      "alive_opt_pct": 100.0,
+      "both_pct": 71.09833333333333,
+      "d_max_um": 0.14659120270479672,
+      "d_rms_um": 0.09985069098771794,
+      "E_center_ours": 6.357112116385708e-05,
+      "E_center_same": 6.359482385329488e-05,
+      "E_center_own": 6.359482385329488e-05,
+      "P_ours": 2.4003003290632923e-08,
+      "P_same": 2.4003003290632923e-08,
+      "P_own": 3.283141812383098e-08,
+      "rel_rms_same_pct": 0.8290877246075951
+    },
+    {
+      "source": "3_dipole",
+      "alive_ours_pct": 92.54633333333334,
+      "alive_opt_pct": 100.0,
+      "both_pct": 92.54633333333334,
+      "d_max_um": 0.15539563641513782,
+      "d_rms_um": 0.09918637388181809,
+      "E_center_ours": 0.003044508885579319,
+      "E_center_same": 0.003044508885579319,
+      "E_center_own": 0.0033796353259431373,
+      "P_ours": 2.6049392420635513e-06,
+      "P_same": 2.6049392420635513e-06,
+      "P_own": 2.8270998946202147e-06,
+      "rel_rms_same_pct": 1.2131227594491656
+    },
+    {
+      "source": "4_dipole_ideal",
+      "alive_ours_pct": 92.54633333333334,
+      "alive_opt_pct": 100.0,
+      "both_pct": 92.54633333333334,
+      "d_max_um": 0.15539563641513782,
+      "d_rms_um": 0.09918637388181809,
+      "E_center_ours": 0.003097607848200475,
+      "E_center_same": 0.003097607848200475,
+      "E_center_own": 0.0034378309851798594,
+      "P_ours": 2.601719162421479e-06,
+      "P_same": 2.601719162421479e-06,
+      "P_own": 2.824189584698707e-06,
+      "rel_rms_same_pct": 1.4887927153137341
+    }
+  ],
+  "nsq": {
+    "ok": false,
+    "detail": "NonWatertightVolumeError: Volume boundary failed the inside/outside ray-parity check: a ray cast from the estimated interior point [-3.469446951953614e-16, 1.2894777838094265e-16, 3.4984812309391295] in direction [0.18881711923692265, -0.19839032737660414, 0.9617636786063786] crossed the boundary 0 times (expected an odd, nonzero count for a point inside a closed, consistently outward-oriented solid). This usually means a gap in the boundary, a surface with an unexpectedly flipped normal, or that the estimated interior point is not actually inside the solid."
+  }
+}

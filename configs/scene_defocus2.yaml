@@ -1,0 +1,80 @@
+﻿# =============================================================================
+# 场景 5（defocus2）：发光盘贴到 z=-5（离首面仅 5 mm），接收面仍在 z=69.66
+#   conda run -n lenssim python scripts/07_run_scene.py --config configs/scene_defocus2.yaml --workers 8
+#
+# 与 defocus_slice_z69 的区别：物距 60 mm → **5 mm**（远小于 f=50 mm）。
+#   * 物在焦距内 → 出射光仍**发散**（虚像在镜头内 ~5.6 mm 处），根本无法成像；
+#   * 切片处（z=69.66）的等效放大率约 -3.5（倒像、放大），每个源点都糊满整个画幅；
+#   * 只有 |h| ≲ 10.5 mm 的源区能把光送进光阑（前组口径 8.85 mm 就在 5 mm 外，张角极大）。
+# 因此：圆盘取 Ø30（覆盖 ±5 mm 的等效视场 + 余量），挡板外径 20 mm 即可。
+# =============================================================================
+version: 1
+name: "defocus2"
+spectrum: "mono:550"
+
+lens:
+  prescription: "../data/cooke_triplet_f50.json"
+  focus:
+    object_distance: 5       # 光源在 z=-5
+    mode: none               # 不重新对焦：仍按 300 mm 工作点（像距 51.6898）
+
+baffles:
+  - name: "mount"
+    type: annulus
+    z: 0.0
+    r_inner: auto            # 前组通光口径 8.85
+    r_outer: 20.0            # 直射光在 z=0 的落点 ≤ 0.933·h + 0.067·y ≈ 15 mm
+
+sources:
+  - name: "disc_lambertian"
+    type: disc
+    diameter: 30
+    z: -5
+    radiance: 1.0
+    emission: lambertian
+    domain_radius: 12        # 能进光阑的源区约 |r|≤10.5 mm
+
+  - name: "disc_na001"
+    type: disc
+    diameter: 30
+    z: -5
+    radiance: 1.0
+    emission: {na: 0.01}
+
+  - name: "disc_dipole"
+    type: disc
+    diameter: 30
+    z: -5
+    radiance: 1.0
+    emission:
+      pattern: azimuth_dipole
+      k: 1.0
+    domain_radius: 12
+
+  - name: "disc_dipole_ideal"
+    type: disc
+    diameter: 30
+    z: -5
+    radiance: 1.0
+    emission:
+      expr: "1 + 0.9*cos(phi)"
+    domain_radius: 12
+
+receivers:
+  - name: "sensor_135"
+    z: 69.6588               # 与 defocus_slice_z69 同一个接收面
+    size: [36, 24]
+    bin: 0.2
+
+runs:
+  - {source: disc_lambertian, receiver: sensor_135, label: 1_lambertian}
+  - {source: disc_na001, receiver: sensor_135, label: 2_na001}
+  - {source: disc_dipole, receiver: sensor_135, label: 3_dipole}
+  - {source: disc_dipole_ideal, receiver: sensor_135, label: 4_dipole_ideal}
+
+simulation:
+  rays: 100000000
+  chunk: 1000000
+  seed: 2024
+  direct_light: true
+  inflate: 1.03

@@ -1,0 +1,119 @@
+{
+  "schema": "lenssim-lens-v1",
+  "meta": {
+    "name": "petzval_f14",
+    "source": "optiland.samples.objectives.PetzvalLens",
+    "citation": "Petzval lens f/1.4.  Reference: Milton Laikin, Lens Design, 4th ed., CRC Press, 2007, p. 75.",
+    "purpose": "Petzval f/1.4：大孔径小视场，适合照度/相对照度验证",
+    "surfaces_lens": 9,
+    "reference_efl_mm": 50.58453173454362,
+    "reference_epd_mm": 36.131808381816874,
+    "fields": [
+      0.0,
+      3.5,
+      7.0
+    ],
+    "field_kind": "angle_deg",
+    "aperture_rule": "全视场光束落点+0.5 mm（光阑由 EPD=36.1318 mm 反解）",
+    "check": {
+      "efl_ours": 50.541393304717765,
+      "efl_rel_diff": 0.0008527988368506323,
+      "bfd_ours": 10.170794790739313,
+      "epd_ours": 36.131808381816874,
+      "rays_compared": 362,
+      "rays_max_dev_um": 0.3647506812619209
+    }
+  },
+  "surfaces": [
+    {
+      "radius": 33.6931,
+      "thickness": 10.16,
+      "glass": "N-LAK12",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -68.37425999999999,
+      "thickness": 1.5239999999999998,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -50.87112,
+      "thickness": 4.063999999999999,
+      "glass": "SF4",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 138.42746,
+      "thickness": 2.539999999999999,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": null,
+      "thickness": 22.857459999999996,
+      "glass": "air",
+      "semi_aperture": 13.822190629057726,
+      "is_stop": true,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 29.77896,
+      "thickness": 7.620000000000001,
+      "glass": "N-LAK12",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -62.489079999999994,
+      "thickness": 5.641339999999999,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -21.8821,
+      "thickness": 2.032000000000002,
+      "glass": "LF5",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 76.29906,
+      "thickness": 9.959340000000003,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": null,
+      "thickness": 0.0,
+      "glass": "air",
+      "semi_aperture": Infinity,
+      "is_stop": false,
+      "is_image": true,
+      "comment": ""
+    }
+  ]
+}

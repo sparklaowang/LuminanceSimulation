@@ -1,0 +1,86 @@
+version: 1
+name: illumination_135
+spectrum: mono:550
+lens:
+  prescription: ../data/cooke_triplet_f50.json
+  focus:
+    object_distance: 300
+    mode: geometric_best
+baffles:
+- name: lens_mount
+  type: annulus
+  z: 0.0
+  r_inner: auto
+- name: hood
+  type: tube
+  z_start: -18.0
+  z_end: 0.0
+  r_inner: 17.0
+sources:
+- name: big_lambertian
+  type: rect
+  size:
+  - 260
+  - 200
+  z: -300
+  radiance: 1.0
+  emission: lambertian
+receivers:
+- name: sensor_135
+  z: auto
+  size:
+  - 36
+  - 24
+  bin: 0.25
+- name: sensor_center
+  z: auto
+  size:
+  - 6
+  - 6
+  bin: 0.05
+runs:
+- source: big_lambertian
+  receiver: sensor_135
+  label: illumination_full_frame
+simulation:
+  rays: 8000000
+  seed: 2024
+  direct_light: true
+_resolved:
+  image_distance_mm: 51.68980969019088
+  image_plane_z_mm: 69.65877969019087
+  front_clear_radius_mm: 8.85
+  focus:
+    scale: 1.0
+    object_distance: 300.0
+    mode: geometric_best
+    image_distance_paraxial: 51.933277217024234
+    image_distance_best: 51.68980969019088
+    focus_shift: -0.24346752683335637
+    rms_radius_um: 4.706918270984685
+    image_distance: 51.68980969019088
+  baffles:
+  - kind: annulus
+    name: lens_mount
+    r_inner: 8.85
+    z: 0.0
+  - kind: tube
+    name: hood
+    r_inner: 17.0
+    z_start: -18.0
+    z_end: 0.0
+  runs:
+  - source: big_lambertian
+    receiver: sensor_135
+    baffles: true
+    label: illumination_full_frame
+  sources_resolved:
+    big_lambertian:
+      name: big_lambertian
+      type: rect
+      size:
+      - 260
+      - 200
+      z: -300
+      radiance: 1.0
+      emission: lambertian

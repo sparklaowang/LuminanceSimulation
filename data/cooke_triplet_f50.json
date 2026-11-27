@@ -1,0 +1,111 @@
+{
+  "object_distance_mm": 300.0,
+  "wavelength_nm": 550.0,
+  "fields_deg": [
+    0.0,
+    14.0,
+    20.0
+  ],
+  "image_format_mm": [
+    36.0,
+    24.0
+  ],
+  "source": "",
+  "prescription_from": "optiland",
+  "name": "Cooke 三片式 50mm F/5（Cooke 40 degree field）",
+  "units": "mm",
+  "surfaces": [
+    {
+      "radius": 22.01359,
+      "thickness": 3.25896,
+      "glass": "SK16",
+      "semi_aperture": 8.85,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -435.76044,
+      "thickness": 6.00755,
+      "glass": "air",
+      "semi_aperture": 8.25,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -22.21328,
+      "thickness": 0.99997,
+      "glass": "F2",
+      "semi_aperture": 4.55,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 20.29192,
+      "thickness": 4.75041,
+      "glass": "air",
+      "semi_aperture": 3.8008513011819933,
+      "is_stop": true,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 79.6836,
+      "thickness": 2.95208,
+      "glass": "SK16",
+      "semi_aperture": 7.1,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -18.39533,
+      "thickness": 42.20778,
+      "glass": "air",
+      "semi_aperture": 7.5,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": null,
+      "thickness": 0.0,
+      "glass": "air",
+      "semi_aperture": 10000.0,
+      "is_stop": false,
+      "is_image": true,
+      "comment": "像面"
+    }
+  ],
+  "stop_surface_index": 3,
+  "focus_at_300mm": {
+    "image_distance_paraxial": 51.933277217024234,
+    "image_distance_best": 51.68980969019088,
+    "focus_shift": -0.24346752683335637,
+    "rms_radius_um": 4.706918270984685
+  },
+  "reference": {
+    "optiland_efl_mm": 49.999783071431914,
+    "optiland_epd_mm": 10.0,
+    "optiland_fno": 4.999978307143191,
+    "optiland_fields_deg": [
+      0.0,
+      14.0,
+      20.0
+    ],
+    "optiland_wavelengths_um": [
+      0.48,
+      0.55,
+      0.65
+    ],
+    "stop_semi_aperture_mm": 3.8008513011819933,
+    "clear_aperture_rule": "全视场光束落点 + 0.5 mm 机械余量（光阑除外）"
+  },
+  "mechanical": {
+    "baffle": "镜头外围不透明环形挡板（内孔 = 前组通光口径）",
+    "baffle_inner_radius_mm": 8.85,
+    "note": "挡板同时挡住源面直射光；scripts/06_disc_emission_compare.py 给出装/不装挡板的对比"
+  }
+}

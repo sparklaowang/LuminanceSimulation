@@ -1,0 +1,5 @@
+# 光学设计/校验用到的开源件（在 conda-forge 的 numpy/scipy/matplotlib/pandas 之上升 pip 安装）
+# 自研 tracer / 辐照度引擎只依赖 numpy/scipy/matplotlib/pandas
+rayoptics>=0.9.5
+opticalglass>=1.0.6
+optiland>=0.5

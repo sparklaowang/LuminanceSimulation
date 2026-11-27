@@ -1,0 +1,77 @@
+# =============================================================================
+# 场景 1：圆盘光源的发光特性对比（朗伯 vs NA=0.01）+ 遮挡屏的作用
+#   conda run -n lenssim python scripts/07_run_scene.py --config configs/scene_disc_emission.yaml
+#   conda run -n lenssim python scripts/07_run_scene.py --config configs/scene_disc_emission.yaml --check
+#
+# 坐标：单位为 mm / nm；第一个透镜面顶点在 z=0，光沿 +z。
+#   发光面一般写 z = -物距，接收体写 z = auto（= 镜头像面）。
+# 所有字段都可以自己改；整数/浮点写 ['auto' 之外的值] 即生效。
+# =============================================================================
+version: 1
+name: "disc_emission_baffle"
+spectrum: "mono:550"          # mono:550 | fdc | planck:2856 | file:data/spectra/xxx.csv
+
+# ---------------------------------------------------------------- 镜头
+lens:
+  prescription: "../data/cooke_triplet_f50.json"   # 处方文件（相对本文件）
+  # surfaces: [...]        # 也可以直接内联面表，见 README「场景配置文件」
+  scale: 1.0               # 整体缩放（半径/厚度/口径/物距一起缩放）
+  # stop:                  # 想改口径就打开（physical = 光阑物理直径；epd = 无限远共轭 EPD）
+  #   diameter: 7.60       # 处方本身是 7.60 mm（对应 EPD 10 mm）
+  focus:
+    object_distance: 300   # 物面到首面顶点
+    mode: geometric_best   # none | paraxial | geometric_best | diffraction_best
+    # image_distance: 51.69  # 也可以直接钉死像距（优先于 mode）
+
+# ---------------------------------------------------------------- 遮挡屏
+baffles:
+  - name: "lens_mount"     # 镜头外围的环形挡板：内孔 = 前组通光口径，挡住所有直射光
+    type: annulus
+    z: 0.0
+    r_inner: auto          # auto = 前组半口径（本例 8.85 mm）
+    r_outer: 1.0e6         # 外径（给大值表示"板一直延伸出去"）
+
+# ---------------------------------------------------------------- 发光面
+sources:
+  - name: "disc_lambertian"
+    type: disc
+    diameter: 150
+    z: -300
+    radiance: 1.0          # W/(m²·sr)
+    emission: lambertian   # 全方向朗伯
+
+  - name: "disc_na001"     # 同一块圆盘，但只在半角 asin(0.01)=0.573° 的锥内发光
+    type: disc
+    diameter: 150
+    z: -300
+    radiance: 1.0
+    emission:
+      na: 0.01
+      # domain_radius: auto   # auto = 物距*tan(asin(na)) + 入瞳半径 → 只抽能进镜头的源区
+
+# ---------------------------------------------------------------- 接收体
+receivers:
+  - name: "full_frame"     # 135 全画幅
+    z: auto
+    size: [36, 24]         # 宽 x 高
+    bin: 0.25
+  - name: "spot"           # 细看窄角度源的光斑
+    z: auto
+    size: [5, 5]
+    bin: 0.02
+
+# ---------------------------------------------------------------- 运行组合
+# 每项可以写 label 便于出图；baffles: false 表示这一次**去掉遮挡屏**（用于对比杂光）
+runs:
+  - {source: disc_lambertian, receiver: full_frame, label: lambert_baffled}
+  - {source: disc_lambertian, receiver: full_frame, baffles: false, label: lambert_no_baffle}
+  - {source: disc_na001, receiver: spot, label: na001_baffled}
+  - {source: disc_na001, receiver: full_frame, baffles: false, label: na001_no_baffle}
+
+# ---------------------------------------------------------------- 仿真参数
+simulation:
+  rays: 6000000            # 6e6（YAML 里 6.0e6 会被读成字符串，写整数更稳）
+  chunk: 1000000
+  seed: 2024
+  direct_light: true       # 是否统计"绕过镜头的直射光"（有挡板时通常为 0）
+  inflate: 1.03            # 入瞳盘抽样放大系数

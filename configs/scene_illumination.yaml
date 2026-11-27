@@ -1,0 +1,56 @@
+# =============================================================================
+# 场景 2：135 全画幅均匀照明（大面积朗伯源）+ 镜筒遮光罩
+#   conda run -n lenssim python scripts/07_run_scene.py --config configs/scene_illumination.yaml
+#
+# 这份配置演示：
+#   * 大面积矩形朗伯源（充满画幅）→ 像面照度图与相对照度
+#   * 一块镜头外围环形挡板 + 一段镜筒（遮光罩）：镜筒内径要够大，
+#     否则会切掉视场边缘的光：r_hood >= r_ep + (z_ep - z_start)*tan(半视场角)
+#     本例 5.0 + (11.5+18)*tan(20.8°) ≈ 16 mm，取 17 mm
+# =============================================================================
+version: 1
+name: "illumination_135"
+spectrum: "mono:550"
+
+lens:
+  prescription: "../data/cooke_triplet_f50.json"
+  focus:
+    object_distance: 300
+    mode: geometric_best
+
+baffles:
+  - name: "lens_mount"
+    type: annulus
+    z: 0.0
+    r_inner: auto        # = 前组通光口径
+  - name: "hood"         # 圆柱形遮光罩（镜筒），只挡斜向进来的杂光
+    type: tube
+    z_start: -18.0
+    z_end: 0.0
+    r_inner: 17.0
+
+sources:
+  - name: "big_lambertian"
+    type: rect
+    size: [260, 200]     # 覆盖 216×144 mm 的物方视场并留边
+    z: -300
+    radiance: 1.0
+    emission: lambertian
+
+receivers:
+  - name: "sensor_135"
+    z: auto
+    size: [36, 24]
+    bin: 0.25
+  - name: "sensor_center"   # 只想看中心 6×6 mm 时把这一条加进 runs 即可
+    z: auto
+    size: [6, 6]
+    bin: 0.05
+
+runs:
+  - {source: big_lambertian, receiver: sensor_135, label: illumination_full_frame}
+
+simulation:
+  rays: 8000000
+  seed: 2024
+  direct_light: true

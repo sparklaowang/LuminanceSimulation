@@ -1,0 +1,191 @@
+{
+  "schema": "lenssim-lens-v1",
+  "meta": {
+    "name": "wide_angle_170fov",
+    "source": "optiland.samples.objectives.WideAngle170FOV",
+    "citation": "A 170-degree FOV, f/1.8 camera lens.  Reference: Milton Laikin, Lens Design, 4th ed., CRC Press, 2007, p. 114.",
+    "purpose": "170° 视场 f/1.8 微型镜头 → 超大角锥光候选",
+    "surfaces_lens": 17,
+    "reference_efl_mm": 0.20505353034355128,
+    "reference_epd_mm": 0.1139186279686396,
+    "fields": [
+      0.0,
+      60.0,
+      85.0
+    ],
+    "field_kind": "angle_deg",
+    "aperture_rule": "全视场光束落点+0.5 mm（光阑由 EPD=0.1139 mm 反解）",
+    "check": {
+      "efl_ours": 0.20494836523081517,
+      "efl_rel_diff": 0.000512866628338049,
+      "bfd_ours": 0.8320814218183642,
+      "epd_ours": 0.11391862796863961,
+      "rays_compared": 131,
+      "rays_max_dev_um": 0.03845215256124345
+    }
+  },
+  "surfaces": [
+    {
+      "radius": 6.0515,
+      "thickness": 0.1796,
+      "glass": "N-BK7",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 1.2087,
+      "thickness": 0.9182,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -9.4697,
+      "thickness": 0.1939,
+      "glass": "N-SK5",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 1.0053,
+      "thickness": 0.6402,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 1.6634,
+      "thickness": 0.4518,
+      "glass": "SF1",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -1.6712,
+      "thickness": 0.1825,
+      "glass": "N-LAK9",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 1.1206,
+      "thickness": 2.5272,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 1.3895,
+      "thickness": 0.25,
+      "glass": "N-LAK9",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 0.5522,
+      "thickness": 0.6047,
+      "glass": "N-PSK3",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -0.8844,
+      "thickness": 0.0196,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -0.8804,
+      "thickness": 0.08,
+      "glass": "SF1",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -2.1545,
+      "thickness": 0.12,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": null,
+      "thickness": 0.12,
+      "glass": "air",
+      "semi_aperture": 0.34222345875647875,
+      "is_stop": true,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 1.0354,
+      "thickness": 0.483,
+      "glass": "N-PSK3",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -0.8443,
+      "thickness": 0.0546,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -0.7386,
+      "thickness": 0.1076,
+      "glass": "SF1",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -1.5285,
+      "thickness": 0.8308,
+      "glass": "air",
+      "semi_aperture": 1000000.0,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": null,
+      "thickness": 0.0,
+      "glass": "air",
+      "semi_aperture": Infinity,
+      "is_stop": false,
+      "is_image": true,
+      "comment": ""
+    }
+  ]
+}

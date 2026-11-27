@@ -1,0 +1,87 @@
+{
+  "source_diameter_mm": 150.0,
+  "radiance": 1.0,
+  "image_distance_mm": 51.68980969019088,
+  "magnification": -0.19036434786516498,
+  "pupil_radius_mm": 5.0,
+  "lens_clear_radius_mm": 8.85,
+  "narrow_emission": {
+    "na": 0.01,
+    "half_angle_deg": 0.5729673448571527,
+    "domain_radius_mm": 8.250150011250938
+  },
+  "lambertian": {
+    "image": {
+      "E_center_W_per_m2": 0.021871336763926184,
+      "E_peak_W_per_m2": 0.0244196588716426,
+      "power_W": 1.2447000047086478e-05,
+      "detector_x_mm": [
+        -18,
+        18
+      ],
+      "detector_y_mm": [
+        -12,
+        12
+      ],
+      "bin_mm": 0.25,
+      "spot": {
+        "n_rays": 140103,
+        "n_total": 150000,
+        "rms_um": 10090.77382275794,
+        "r50_um": 10108.827548164722,
+        "r80_um": 12736.70562515636,
+        "centroid_mm": [
+          -0.014712272588023443,
+          -0.01357181468577388
+        ],
+        "hit_frac": 0.93402
+      },
+      "rays_on_detector_pct": 86.80704236497282
+    },
+    "direct": {
+      "E_center_W_per_m2": 0.034570842534068134,
+      "E_mean_W_per_m2": 0.08088612976783446,
+      "power_W": 6.988561611940898e-05,
+      "shadowed_samples_pct": 34.973451967592595
+    },
+    "direct_over_image_power": 5.614655407329849
+  },
+  "narrow_na001": {
+    "image": {
+      "E_center_W_per_m2": 0.008861811713749421,
+      "E_peak_W_per_m2": 0.011378186733304553,
+      "power_W": 2.3965483585896093e-08,
+      "detector_half_mm": 2.5,
+      "bin_um": 20.0,
+      "spot": {
+        "n_rays": 53619,
+        "n_total": 150000,
+        "rms_um": 783.1405025194413,
+        "r50_um": 705.9842554424371,
+        "r80_um": 1009.6811970495445,
+        "centroid_mm": [
+          0.0016382746904281393,
+          -0.0027362613902533143
+        ],
+        "hit_frac": 0.35746
+      },
+      "rays_on_detector_pct": 35.674900022537784
+    },
+    "direct": {
+      "E_center_W_per_m2": 0.0,
+      "E_mean_W_per_m2": 0.00022170335855695614,
+      "power_W": 1.9155170179321009e-07,
+      "shadowed_samples_pct": 99.82854697145062
+    },
+    "direct_over_image_power": 7.992816047573521
+  },
+  "with_baffle": "直射光被环形挡板完全遮挡（直射功率 = 0）",
+  "sensor_total_power": {
+    "lambertian_with_baffle_W": 1.2447000047086478e-05,
+    "lambertian_without_baffle_W": 8.233261616649545e-05,
+    "na001_with_baffle_W": 2.3965483585896093e-08,
+    "na001_without_baffle_W": 2.1551718537910619e-07
+  },
+  "image_E_peak_ratio_na_vs_lambert": 0.40517924484459417,
+  "image_power_ratio_na_vs_lambert": 0.0019254023857343677
+}
