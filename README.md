@@ -1,4 +1,8 @@
+> **声明：本项目完全由 DSV4-Flash 完成开发。**
+
 # 相机镜头像面照度仿真：自研光线追迹器 + 开源件校验
+
+**简体中文** · [English](README.en.md)
 
 用 Python 从零实现一个**顺序光线追迹内核**，再用它仿真一颗公开的通用镜头
 （Cooke 三片式，f≈50 mm、NA=0.1、覆盖 135 幅面）在 **300 mm 工作距**下对
@@ -6,6 +10,10 @@
 
 处方、玻璃色散、近轴量与交叉校验全部复用开源件（`opticalglass` / `rayoptics` / `optiland`），
 只有"任意方向、任意权重、上千万条光线的蒙特卡洛辐照度引擎"是自研的——这正是现成库给不了的能力。
+
+除共轴顺序系统外，仓库还提供一条**离轴、非旋转对称、可非顺序**的 3D 光路
+（`optics3d.py` + `spectrometer.py`），用来仿真标准 Czerny-Turner 光谱仪在 2856 K
+光源下焦面辐照度（[§6.12](DOC/results/ct-spectrometer.md)）。
 
 ---
 
@@ -21,8 +29,9 @@
 | 大面积朗伯源 | 轴上 **2.1715e−2 W/m²**（= 近轴理论 πL·sin²u′ 的 **97.3%**）；0.7 视场 RI **93.5%**、全视场（21.3 mm）RI **84.0%** |
 | cos⁴ 定律 | 小孔径极限（光阑缩到 1/5）实测 RI = **74.7%**，理论 cos⁴ = 75.4% —— 大批量复现了小孔径极限；全孔径下 RI 明显高于 cos⁴（介于 cos² 与 cos⁴ 之间） |
 | 圆盘源（Ø150 mm） | 像盘半径 **14.207 mm** vs 理论 \|m\|·R = 14.277 mm（−0.5%），盘内照度 = 理论 96.0% |
-| 发光特性对比（§6.6） | 同一圆盘改成 NA=0.01 窄发散角后：中心照度 0.41×、成像总功率 **1/519**、光斑从 Ø28 mm 缩到 Ø~1.5 mm；**去掉围挡时直射光功率分别是成像光的 5.6×（朗伯）/ 8.0×（窄角）**，装环形挡板后直射分量恒为 0 |
+| 发光特性对比（[§6.6](DOC/results/emission-stray.md)） | 同一圆盘改成 NA=0.01 窄发散角后：中心照度 0.41×、成像总功率 **1/519**、光斑从 Ø28 mm 缩到 Ø~1.5 mm；**去掉围挡时直射光功率分别是成像光的 5.6×（朗伯）/ 8.0×（窄角）**，装环形挡板后直射分量恒为 0 |
 | 校验 | 解析自检 6/6；与 rayoptics 逐光线 7 个面交点偏差 **2.7e−10 µm**；与 optiland 的 EFL/F#/EPD/主面/点列图一致（点列图 Δ≤0.05 µm） |
+| 光谱仪（[§6.12](DOC/results/ct-spectrometer.md)） | 标准 Czerny-Turner（f=100×2，600 g/mm，α=30°，离轴 12°）：色散 **−16.76 nm/mm**、550 nm 处 FWHM **0.76 nm**（R≈724）；2856 K 照射下焦面峰值辐照度 **5.15 W/m²**（≈1650 lx），透过率 0.6769 与理想值逐位相等 |
 
 > 一句话物理结论：这颗镜头在 300 mm 处（0.19×）已经**不再是衍射受限**——轴向 Strehl 只有 0.35，
 > 主要残差是从无限远共轭"借用"到有限共轭后未校正的球差；但它对朗伯面光源的**照度均匀性**很好，
@@ -40,6 +49,7 @@ LuminanceSimulate/
 │  ├─ index.json                        # 索引：来源、f/EPD/视场、校验偏差
 │  └─ wide_angle_100fov.json …          # 每个处方一个 JSON（schema: lenssim-lens-v1）
 ├─ data/spectra/*.csv                   # 示例 SPD（illuminant A 2856K、F/d/C 三线）
+├─ data/import/                         # 外部模型示例（Zemax .zmx / CODE V .seq），供导入自检与对照
 ├─ configs/                             # 场景配置文件（YAML，可改成 JSON）
 │  ├─ scene_disc_emission.yaml          # 圆盘：朗伯 vs NA=0.01 + 遮挡屏 ON/OFF 对比
 │  ├─ scene_illumination.yaml           # 135 全画幅大面积朗伯源 + 镜筒遮光罩
@@ -59,7 +69,10 @@ LuminanceSimulate/
 │  ├─ straylight.py  # 直射杂光（绕过镜头直接打到像面）的解析估算（可见挡板）
 │  ├─ scene.py       # 场景配置文件的解析/校验 → LensSystem/光源/接收体/挡板
 │  ├─ analysis.py    # RMS 弥散斑、圈入能量、Airy 解析式、cos⁴/cos²、平面拟合
-│  └─ diffraction.py # 光阑网格瞄准 → OPD → 光瞳函数 FFT → 衍射 PSF/Strehl（按需）
+│  ├─ diffraction.py # 光阑网格瞄准 → OPD → 光瞳函数 FFT → 衍射 PSF/Strehl（按需）
+│  ├─ optics3d.py    # 带姿态的三维元件 + 非顺序（最近交点）追迹内核：离轴镜 / 平面光栅
+│  ├─ spectrometer.py# Czerny-Turner 布局解析解算 + 面积×立体角辐亮度定标抽样
+│  └─ fileio/        # 外部模型读写：Zemax .zmx / CODE V .seq（__init__ / zemax / codev / _util）
 ├─ scripts/
 │  ├─ 00_selftest.py           # 解析自检（Snell/球面焦点/Airy/朗伯总功率/窄角度源）
 │  ├─ 00_make_spectra.py       # 生成 data/spectra/*.csv 示例 SPD
@@ -74,7 +87,12 @@ LuminanceSimulate/
 │  ├─ 08_optiland_compare.py   # 与 optiland 0.6.3 逐光线/照度对拍（三种口径）
 │  ├─ 09_draw_optiland.py      # 用 optiland 的 draw() 画光路，再叠加光源/挡板/接收面
 │  ├─ 10_lens_library.py       # 公开处方 → data/lenses/（格式转换 + 定光阑 + 双重校验）
-│  └─ 11_conoscope.py          # 锥光/Fourier 用法：角度→半径映射与正弦条件偏差
+│  ├─ 11_conoscope.py          # 锥光/Fourier 用法：角度→半径映射与正弦条件偏差
+│  ├─ 12_import_lens.py        # 导入 Zemax .zmx / CODE V .seq → LensSystem/JSON，含导入自检
+│  └─ 13_ct_spectrometer.py    # Czerny-Turner 光谱仪：离轴非顺序追迹 + 2856 K 焦面辐照度
+├─ DOC/
+│  ├─ infrastructure/README.md   # 工程结构：模块依赖、对象关系、运行时调用链（mermaid 图）
+│  └─ results/                   # 实验结果与解读（README 第 6 章的拆分，逐个实验一个 md）
 └─ results/  # 产物（按"哪个脚本产出"分目录，见下）
 ```
 
@@ -88,7 +106,11 @@ LuminanceSimulate/
 | `optiland/` | `08_optiland_compare.py` | 与 optiland 的逐光线/照度对拍：表、JSON、四张对比图 |
 | `layout/` | `04_draw_layout.py`、`09_draw_optiland.py` | 光路图（`fig_layout.png`、`draw_<场景>.png`） |
 | `scenes/<场景名>/` | `07_run_scene.py` | 每个场景一套：`resolved_scene.yaml`、`run_*.npz`、`fig_*.png`、`summary.csv/md` |
+| `import_selftest/` | `12_import_lens.py` | 往返导出的 `.zmx`/`.seq` 与场景接入用例；报告在 `import_selftest.md` |
+| `ct_spectrometer/` | `13_ct_spectrometer.py` | C-T 光谱仪：光路图、焦面辐照度地图、谱线/色散/分辨率曲线、`ct_spectrum.csv`、`summary.md/json` |
 | 顶层 | `01`、`05` | `validation_report.md`（校验逐项记录）、`report.md`（总报告，图片用相对链接指向各子目录） |
+
+模块之间的依赖方向、对象关系、五条光路通道（共轴四条 + 离轴一条）的调用链，以及挡板的三条传参路径，见 [`DOC/infrastructure/README.md`](DOC/infrastructure/README.md)；各实验的数据与图见 [`DOC/results/`](DOC/results/)。
 
 ---
 
@@ -110,6 +132,8 @@ conda run -n lenssim python scripts/02_point_source.py --rays 4e6 --diffraction
 conda run -n lenssim python scripts/03_area_source.py --rays 1.6e7
 conda run -n lenssim python scripts/06_disc_emission_compare.py --rays 8e6   # 发光特性 + 围挡
 conda run -n lenssim python scripts/07_run_scene.py --config configs/scene_disc_emission.yaml
+conda run -n lenssim python scripts/12_import_lens.py --selftest   # 外部模型导入自检（Zemax/CODE V）
+conda run -n lenssim python scripts/13_ct_spectrometer.py        # Czerny-Turner 光谱仪（2856 K 焦面照度）
 conda run -n lenssim python scripts/05_make_report.py          # 汇总 results/report.md
 ```
 
@@ -221,234 +245,23 @@ dΩ = cosθ_p · dA_pupil / r²
 
 > 唯一"超判据"的一项是：全孔径下相对照度与 cos⁴ 相差 9 个百分点（15 mm 处 94.6% vs 85.5%）。
 > 这不是实现误差——同一代码把光阑缩到 1/5 后精确复现 cos⁴（+0.5%，见上表）。
-> cos⁴ 本身是**小孔径近似**，NA=0.1 时出瞳是大立体角，衰减自然更平缓。详见 §6.4。
+> cos⁴ 本身是**小孔径近似**，NA=0.1 时出瞳是大立体角，衰减自然更平缓。详见 [§6.4](DOC/results/imaging.md)。
 
 ---
 
 ## 6. 结果与解读
 
-### 6.1 光路（`results/layout/fig_layout.png`）
+全部数据、表格与图已拆分到 [`DOC/results/`](DOC/results/)，README 只保留结论速览与用法：
 
-![光路](results/layout/fig_layout.png)
-
-全视场光扇 + 镜头局部放大；可见光阑位于负片后表面，三片均为球面。
-
-### 6.2 点光源（合焦，`results/point_source/point_source_geom.png` + `.csv` / `point_source_profile.csv`）
-
-* 抽样 2×10⁶ 条，91.6% 到达像面；投向入瞳的功率 8.585e−4 W（I=1 W/sr），其中 91.6% 落在 ±20 µm 视窗内。
-* **几何弥散斑**：RMS 4.48 µm、最大 8.40 µm；峰值照度 4.37e7 W/m²。
-* Airy 半径（3.98 µm）内只圈入 **45.3%**（理想为 83.8%），说明弥散斑已大于衍射斑——
-  这是"把无限远设计拿到 0.19× 用"的必然结果（球差未校正）。
-
-![点光源](results/point_source/point_source_geom.png)
-
-### 6.3 点光源（衍射，`--diffraction`，`results/point_source/point_source_diffraction.png`）
-
-* 出瞳 z=9.22 mm、半径 5.117 mm，z_ref=60.14 mm → 反推 Airy 半径 3.95 µm（与解析 3.98 µm 一致）。
-* Strehl 扫描发现**衍射最佳焦比几何最佳焦前移 0.30 mm**（51.39 mm），此处 Strehl=**0.351**、RMS 波像差 **0.176 λ**。
-
-![衍射](results/point_source/point_source_diffraction.png)
-
-> 解读：几何 RMS 最小（把光线"能量重心"压最紧）与 Strehl 最大（把波前压最平）不是同一个面，
-> 这在三阶球差主导时很典型。做大光圈成像评估时，应以 Strehl/MTF 最佳焦为准。
-
-### 6.4 大面积朗伯源（`results/area_source/area_source_large_map.png`）
-
-源 260×200 mm 充满画幅，L=1 W/(m²·sr)，探测器 = 36×24 mm，0.25 mm 分箱，1.6×10⁷ 条光线。
-
-| 量 | 实测 | 参考 |
+| 小节 | 内容 | 文件 |
 |---|---|---|
-| 轴上辐照度 | **2.1715e−2 W/m²** | πL·sin²u′ = 2.2328e−2（近轴），**97.3%** |
-| 等效像方 NA′ | 0.0831 | 近轴 0.0843（差异来自真实光瞳边缘/像差） |
-| 0.7 视场（15.1 mm）相对照度 | **93.5%** | cos⁴=84.8%，cos²=92.1% |
-| 全视场（21.3 mm）相对照度 | **84.0%** | cos⁴=73.0%，cos²=85.4% |
-| 画幅内 min/max | 79.8% | 角部受轻微渐晕（±20° 设计视场外） |
-| 小孔径对照（光阑 1/5，NA′=0.017） | **74.7%** | cos⁴=75.4% —— 小孔径极限被复现 |
+| 6.1–6.5 | 光路、点光源（几何 / 衍射）、大面积朗伯源、圆盘源、cos⁴ 小孔径极限 | [`DOC/results/imaging.md`](DOC/results/imaging.md) |
+| 6.6–6.7 | 朗伯 vs 窄发散角、镜头外围挡、近场大光源、方位偶极 | [`DOC/results/emission-stray.md`](DOC/results/emission-stray.md) |
+| 6.8 | 与 optiland 0.6.3 逐光线 / 照度对拍 | [`DOC/results/crossvalidation.md`](DOC/results/crossvalidation.md) |
+| 6.9–6.11 | 虚焦切片（od=60 / od=5）、锥光（Fourier）角度映射 | [`DOC/results/defocus-conoscope.md`](DOC/results/defocus-conoscope.md) |
+| 6.12 | Czerny-Turner 光谱仪：离轴 + 非顺序追迹 + 2856 K 焦面照度 | [`DOC/results/ct-spectrometer.md`](DOC/results/ct-spectrometer.md) |
 
-![大面积源](results/area_source/area_source_large_map.png)
-
-> 解读：**cos⁴ 是小孔径近似**。把光阑缩到 1/5 后，实测相对照度几乎精确落在 cos⁴ 曲线上（74.7% vs 75.4%）；
-> 而全孔径（NA′=0.084）时出瞳是大立体角，照度衰减明显更缓，落在 cos² 与 cos⁴ 之间。
-> 所以"相对照度 = cos⁴"对这条 f/5 的镜头在 20° 画幅角上会**低估约 11 个百分点**。
-
-### 6.5 圆盘朗伯源（`results/area_source/area_source_disc_map.png`）
-
-源 Ø150 mm，0.19× 缩小成像：
-
-* 像盘内平均照度 **2.144e−2 W/m²**（近轴理论 96.0%）。
-* 像盘 50% 半径 **14.207 mm**，理论 |m|·R_src = **14.277 mm**（−0.5%）。
-* 盘内照度平坦（边缘处略暗，符合相对照度趋势），边缘过渡在 0.05 mm 分箱 + 环平均尺度内完成。
-
-![圆盘源](results/area_source/area_source_disc_map.png)
-
-### 6.6 圆盘源的发光特性：朗伯 vs NA=0.01，以及镜头外的围挡
-
-`scripts/06_disc_emission_compare.py` 用同一个 Ø150 mm 圆盘（L=1 W/(m²·sr)，300 mm 处），
-把发光特性换成"只在半角 asin(0.01)=0.573° 的锥内发光"，并显式比较**装/不装围挡**两种情况。
-围挡模型：镜头外围的不透明环形挡板，内孔 = 前组通光口径 8.85 mm。
-
-| 条件 | 成像分量 | 直射杂光（无围挡） | 直射/成像功率 |
-|---|---|---|---|
-| 朗伯（全方向） | 中心 2.187e−2 W/m²，总功率 1.245e−5 W，像盘 R50 10.11 mm | 中心 3.46e−2、画幅均值 8.09e−2 W/m²，总功率 6.99e−5 W | **5.6×** |
-| 窄发散角 NA=0.01 | 中心 8.86e−3 W/m²（0.41×），总功率 2.40e−8 W（1/519），光斑 R50 706 µm / R80 1010 µm | 中心 **0**（落在镜头阴影里）、均值 2.22e−4 W/m²，总功率 1.92e−7 W | **8.0×** |
-
-* **发光特性差异**：窄角度下只有中央 ±8.3 mm 的源区能进镜头，像从 Ø28 mm 的圆盘缩成
-  Ø~1.5 mm 的亮斑；中心照度只降到 0.41×（因为像变小、能量更集中），但**成像总功率只有 1/519**。
-  换句话说，"光更集中"不等于"像面更亮"，要看有多少光真正进了光瞳。
-* **围挡的作用**：环形挡板把直射分量彻底清零（直射功率 = 0）。去掉挡板时直射光功率是成像光的
-  5.6×（朗伯）/ 8.0×（窄角度），像会被完全淹没。
-* **可验证的几何特征**：窄角度源的像面中心落在**镜头自身的阴影**里（半径 ≈8.9 mm 内没有直射光），
-  只有周边被直射光覆盖——这正是 `straylight.py` 里"线段是否穿过镜头通光孔径"的判据结果。
-
-![发光特性对比](results/disc_emission/disc_emission_image.png)
-
-![围挡作用](results/disc_emission/disc_emission_baffle.png)
-
-![围挡示意](results/disc_emission/disc_emission_baffle_layout.png)
-
-### 6.7 近场大光源：朗伯 / NA=0.01 / 方位不对称（`configs/scene_near_field.yaml`）
-
-将圆盘和遮挡屏都放大到远大于像面，并把光源贴到镜头前 **60 mm**（m = −2.21，像距 152.8 mm，
-像面在 z=170.7 mm）：Ø400 圆盘 + Ø600 环形挡板（内孔 = 前组 8.85 mm），接收体仍是 36×24。
-
-**高精度版本**：每组 **2×10⁹ 条光线**（先前的 100 倍），像元 **0.05 mm（720×480）**，
-8 进程 + numba 内核，4 组共约 20 分钟。每像元 ~1500 条、统计噪声 2.6%（NA=0.01 组 ~9200 条 / 1.0%）。
-
-| 发光条件 | 成像中心 W/m² | 成像峰值 W/m² | 成像功率 W | 左右不对称 | 直射杂光 |
-|---|---|---|---|---|---|
-| (1) 朗伯 | **3.031e−3**（理论 πL·sin²u′ = 3.14e−3） | 3.152e−3 | **2.6051e−6** | −0.0% | 0 |
-| (2) NA=0.01（半角 0.573°） | **6.446e−5**（理论 6.45e−5） | 6.525e−5 | **2.3963e−8**（1/109） | −0.0% | 0 |
-| (3) 偶极 `1+sinθcosφ`（物理） | 3.035e−3 | 3.434e−3 | **2.6051e−6**（与朗伯相同） | **+11.3%** | 0 |
-| (4) 偶极 `1+0.9cosφ`（非物理，放效应） | 3.032e−3 | 5.723e−3 | 2.6051e−6 | **+106.5%** | 0 |
-
-* **朗伯**：像面（36×24 = 源面 16×11 mm 的像）照度均匀，中心值与 `πL·sin²u′` 一致（u′ 由入瞳
-  半径 5 mm / 71.5 mm 与 m 决定），挡板把直射光清零。
-* **NA=0.01**：只有能被光阑接住的中央小区域（|r| 几毫米）成像，像面出现一个 **Ø≈22 mm 的亮斑**
-  （图 2 里的圆盘），斑外全暗；中心照度降到朗伯的 1/47，成像总功率降到 1/109。
-* **方位偶极（物理）**：总功率与朗伯**完全相同**（2.604e−6 W，方位平均恰好抵消），中心值也一样，
-  但出现 **+11.2%** 的左右不对称 —— 这正是"非旋转对称发光"的可测特征。幅度之所以只有十几个百分点，
-  是因为光源正对镜头，射向镜头的光 θ 只有 5°~7°（sinθ≈0.1），任何物理上合理的分布都必须随 θ→0
-  收敛到常值。
-* **理想化偶极**：用 `expr: "1 + 0.9*cos(phi)"`（φ 依赖不随 θ 收敛，非物理）把效应放大到 +106%，
-  证明引擎可以处理任意 L(θ,φ)；总功率依旧守恒。
-
-![近场总览](results/scenes/near_field_big_source/fig_overview.png)
-
-![偶极（物理）](results/scenes/near_field_big_source/fig_3_dipole.png)
-
-![偶极（理想化）](results/scenes/near_field_big_source/fig_4_dipole_ideal.png)
-
-### 6.8 自研引擎 vs optiland 0.6.3：近场四光源对拍（`scripts/08_optiland_compare.py`）
-
-同一批抽样光线分别送进自研 numba 内核与 optiland（`RealRays` + `Optic.surfaces.trace`），
-几何用自研处方逐面重建（含机械半口径与光阑），像距/像面位置完全一致。
-
-| 光源 | 自研 alive | optiland alive | 共同 alive | 像面落点 max｜Δ｜ | rms | E中心（自研） | E中心（optiland，同口径） | E中心（optiland 自身口径） |
-|---|---|---|---|---|---|---|---|---|
-| 1 朗伯 | 92.5% | 100% | 92.5% | 0.16 µm | 0.10 µm | 3.0410e−3 | **3.0410e−3** | 3.3756e−3（**+11.0%**） |
-| 2 NA=0.01 | 71.1% | 100% | 71.1% | 0.15 µm | 0.10 µm | 6.3571e−5 | 6.3595e−5 | 6.3595e−5（+0.04%） |
-| 3 偶极（物理） | 92.5% | 100% | 92.5% | 0.16 µm | 0.10 µm | 3.0445e−3 | **3.0445e−3** | 3.3796e−3（+11.0%） |
-| 4 偶极（理想化） | 92.5% | 100% | 92.5% | 0.16 µm | 0.10 µm | 3.0976e−3 | **3.0976e−3** | 3.4378e−3（+11.0%） |
-
-三点结论：
-
-1. **追迹本身等价**：像面落点最大偏差 0.16 µm（近场大角度 + optiland 用 Hikari 目录的 F2/SK16，
-   Δn≈1e−6）；在"同一批光线 + 同一个口径判据"下，像面照度**四位有效数字完全相同**。
-2. **差别在"谁负责裁光"**：把光线束直接交给 `Optic.surfaces.trace` 时 optiland **不裁机械口径**
-   （alive 恒为 100%），于是照度高 11%（窄角度源因为光束本来就细，只差 0.04%）。
-   要用 optiland 的渐晕，必须走它的"视场 + 光瞳"高层 API（渐晕因子是每视场一次近似），
-   而我们的口径判据是逐光线、逐面的。
-3. **optiland 的杀手级缺口在"场景"**：0.6.3 已有 `nonsequential`（`ExtendedSource` /
-   `IrradianceDetector` / `AnnularPlaneGeometry` / BSDF / ghost），但
-   `sequential_to_nonsequential` 在这个 Cooke 三片式上直接失败
-   （`NonWatertightVolumeError`：薄弯月面拼不出水密实体）；光源的角分布只支持
-   "孔径形状 + 半角锥"，无法表达 `L(θ,φ)=1+sinθcosφ` 这种方位依赖。
-
-图：`results/optiland/optiland_compare_layout_optiland.png`（optiland 自己的 `draw()` 光线图）、
-`results/optiland/optiland_compare_layout_ours.png`（我们的 Ø400 盘 + Ø600 挡板布局）、
-`results/optiland/optiland_compare_maps.png`（三种口径下的照度图）、`optiland_compare_profile.png`。
-
-### 6.9 虚焦切片：物在 z=−60，接收器仍放在 300 mm 物距的像面（z=69.66）
-
-镜头**不重新对焦**（仍按 300 mm 物距合焦，像距 51.6898 mm），光源在 z=−60：
-od=60 的共轭像面其实在 **z=170.74**，所以 z=69.66 的探测器切在会聚光束中途，
-等效放大率只有 **−0.826**（不是合焦时的 −2.207）。圆盘取 Ø60（覆盖 ±21.8 mm 视野），
-挡板外径只需 25 mm。
-
-| 光源 | E中心 W/m² | 峰值 W/m² | 成像功率 W | 左右不对称 | 有光像元 | 直射（均值/功率） |
-|---|---|---|---|---|---|---|
-| (1) 朗伯 | 2.179e−2 | 2.257e−2 | 1.7891e−5 | −0.0% | 100% | 2.23e−5 / 1.93e−8 W |
-| (2) NA=0.01 | 4.928e−3 | 8.804e−3 | 2.3976e−8（1/746） | −0.0% | **0.9%** | 0 |
-| (3) 偶极 `1+sinθcosφ` | 2.181e−2 | 2.642e−2 | 1.7892e−5 | **+29.1%** | 100% | 2.23e−5 / 1.93e−8 W |
-| (4) 偶极 `1+0.9cosφ`（非物理） | 2.183e−2 | 4.244e−2 | 1.7892e−5 | **+131.5%** | 100% | 2.23e−5 / 1.93e−8 W |
-
-* **虚焦不改变"能进多少光"，只改变"光落在哪"**：朗伯的中心照度 2.18e−2 与合焦工况同量级，
-  但光斑从"Ø22 mm 的像"变成铺满全画幅的弥散斑。
-* **NA=0.01 变成一个小亮点**（Ø≈2.5 mm，只占 0.9% 像元）：窄锥近似平行光，会聚在
-  z≈60.2（后焦面），而探测器在 69.66（过了 9.5 mm）→ 一个刚过焦的小弥散斑；总功率只剩 1/746。
-* **偶极的不对称被"放大"**：切片把视野从 ±8 mm 扩到 ±22 mm，射向镜头的光 θ 更大
-  （sinθ 到 0.34），左右不对称从合焦时的 +11.3% 涨到 **+29.1%**；理想化偶极到 +131.5%。
-  第 (4) 行中心那个暗斑正是 `1+0.9cosφ` 在 θ→0 不收敛的产物——反证了真实光源必须随 θ 收敛。
-* **挡板外径的定量规则**：直射光在 z=0 的落点 \(r_0 = 0.537 h + 0.463 y\)，
-  取 h_max=30、y_max=18 → 需 \(r_{out} \ge 24.5\) mm。本例用 25 mm 正好卡在边界，
-  于是角上擦边的源点仍漏进 **0.1%** 的直射（2.2e−5 W/m²）；加到 30 mm 可归零。
-
-![虚焦切片总览](results/scenes/defocus_slice_z69/fig_overview.png)
-
-**光路图**（optiland `draw()` 画镜头与光线，我们叠加 Ø60 光源盘、Ø25 挡板与接收面）：
-在接收面 z=69.66 处用"⊏"括号标出各视场的光束弥散，**±18 mm 视场处弥散 ≈5.7 mm** ——
-这就是"虚焦"在图上的样子（共轭像面在 170.74，还差 101 mm）。
-
-![光路图（本场景）](results/scenes/defocus_slice_z69/layout_rays.png)
-
-![光路（optiland draw）](results/layout/draw_defocus_slice_z69.png)
-
-### 6.10 锥光（conoscopic / Fourier）用法：公开广角镜头当锥光镜（`scripts/11_conoscope.py`）
-
-镜头库里没有标注为 "conoscopic" 的公开处方（见 §7.10 的调研），但**广角/鱼眼镜头在前焦面工作时
-天然就是锥光镜**——它们为控制畸变而满足正弦条件。用 `wide_angle_100fov`（f=0.6563 mm，设计视场
-±50°）实测"角度→半径"映射：
-
-| θ | 实测 y′ | \(f\sin\theta\) | \(f\tan\theta\) |
-|---|---|---|---|
-| 10° | 0.114 mm | 0.114 mm | 0.116 mm |
-| 20° | 0.224 mm | 0.224 mm | 0.239 mm |
-| 30° | 0.327 mm | 0.328 mm | 0.379 mm |
-| 34°（本模型最大通过角） | 0.369 mm | 0.367 mm | 0.443 mm |
-
-* **相对 \(f\sin\theta\) 的偏差 −0.12% … +1.92%**；同样这些点相对 \(f\tan\theta\) 是 −15.5% … −0.18%。
-  → 这颗公开广角处方**在 34° 以内可以当锥光镜用**，半径就是 NA 的线性标尺（误差 <2%）。
-* 34° 以上主光线被光阑边缘切掉：本处方没有机械口径，光阑是按参考 EPD(0.164 mm) 反解的，
-  极端角度存在瞳孔像差；真正的锥光镜会按最大视场重新设计光阑。
-* 后焦面照度（前方 65.6 mm 处 Ø78 mm 朗伯盘）呈标准锥光图案。
-
-![锥光映射](results/conoscope_wide_angle_100fov.png)
-
-### 6.11 虚焦 2：发光盘贴到 z=−5（`configs/scene_defocus2.yaml`）
-
-同一个接收面（z=69.66），但把 Ø30 发光盘从 −60 mm 移到 **−5 mm**（远小于 f=50 mm）。
-此时物在焦距内，出射光仍**发散**（近轴像面在 z=−16.9，是虚像），根本不成像。
-
-| 光源 | E中心 W/m² | 峰值 W/m² | 成像功率 W | 左右不对称 | 有光像元 | 落到画幅 | 接收面弥散 |
-|---|---|---|---|---|---|---|---|
-| (1) 朗伯 | 2.171e−2 | 2.276e−2 | 1.7892e−5 | −0.0% | 100% | **20.6%** | **≈25.4 mm** |
-| (2) NA=0.01 | 4.918e−3 | 8.683e−3 | 2.3977e−8 | −0.0% | **1.0%** | 86.5% | Ø≈2.5 mm 小斑 |
-| (3) 偶极 `1+sinθcosφ` | 2.198e−2 | 2.635e−2 | 1.7901e−5 | **+29.1%** | 100% | 20.6% | ≈25.4 mm |
-| (4) 偶极 `1+0.9cosφ` | 2.183e−2 | 4.275e−2 | 1.7890e−5 | **+131.5%** | 100% | 20.6% | ≈25.4 mm |
-
-**最值得注意的一点：中心照度和 od=60 的虚焦片几乎一模一样（2.171e−2 vs 2.179e−2，差 0.4%）。**
-原因是**光瞳限制**而不是物距限制：接收面固定 → 从接收面看出去的有效光瞳固定（本系统在该平面上被
-机械口径进一步限制到 ≈3.5 mm 半径），源只要把光瞳填满，就有 \(E=\pi L\sin^2u'_{\rm eff}\)，与物距无关。
-物距改变的是**弥散**和**落到画幅的比例**：
-
-* 弥散：5.7 mm（od=60）→ **25.4 mm**（od=5），已经超过画幅半高 12 mm；
-* 落到 36×24 的抽样功率：45.8% → **20.6%**（近 80% 的光被推到画幅外）；
-* 偶极不对称不变（+29.1%）：因为能看到的角度范围仍由光瞳决定，与物距无关；
-* NA=0.01 的小亮点位置和大小也几乎不变（仍是后焦面附近的过焦斑，1.0% 像元）。
-
-![虚焦2 总览](results/scenes/defocus2/fig_overview.png)
-
-![虚焦2 光路图](results/scenes/defocus2/layout_rays.png)
+"哪个脚本产出哪张图"的完整映射见 [`DOC/results/README.md`](DOC/results/README.md)。
 
 ---
 
@@ -572,14 +385,14 @@ runs:
 ### 7.8 三个现成示例
 
 * `configs/scene_disc_emission.yaml`：同一个 Ø150 mm 圆盘分别用朗伯与 NA=0.01 发光，
-  并各跑一次"遮挡屏 ON / OFF"，复现 §6.6 的对比（实测：朗伯 直射/成像 = 5.61×，
+  并各跑一次"遮挡屏 ON / OFF"，复现 [§6.6](DOC/results/emission-stray.md) 的对比（实测：朗伯 直射/成像 = 5.61×，
   窄角度 8.12×；遮挡屏 ON 时直射恒为 0）。
 * `configs/scene_illumination.yaml`：260×200 mm 大面积朗伯源 + 环形挡板 + 镜筒遮光罩，
-  输出 135 全画幅照度图（中心 2.181e−2 W/m²，与 §6.4 一致；镜筒额外拦掉 5764 条视场外杂光）。
+  输出 135 全画幅照度图（中心 2.181e−2 W/m²，与 [§6.4](DOC/results/imaging.md) 一致；镜筒额外拦掉 5764 条视场外杂光）。
 * `configs/scene_near_field.yaml`：**近场大光源**（Ø400 圆盘距前顶点 60 mm + Ø600 挡板，
-  两者都远大于 36×24 像面），比较朗伯 / NA=0.01 / 方位偶极三种发光条件，见 §6.7。
+  两者都远大于 36×24 像面），比较朗伯 / NA=0.01 / 方位偶极三种发光条件，见 [§6.7](DOC/results/emission-stray.md)。
 * `configs/scene_defocus.yaml`：**虚焦切片**（物在 −60、镜头不重对焦、接收面仍在
-  z=69.66 = 300 mm 物距的像面），圆盘 Ø60、挡板外径 25 mm，见 §6.9。
+  z=69.66 = 300 mm 物距的像面），圆盘 Ø60、挡板外径 25 mm，见 [§6.9](DOC/results/defocus-conoscope.md)。
 
 ### 7.9 光路可视化：默认交给 optiland（`09_draw_optiland.py`）
 
@@ -612,7 +425,7 @@ conda run -n lenssim python scripts/09_draw_optiland.py --config configs/scene_d
    放大核对：`results/layout/lens_zoom_cooke.png`（前组 8.85→8.25、中间双凹 4.55→3.80、后组 7.10→7.50）。
 
 > 顺带一句：**这个口径只影响画图，不影响仿真**——optiland 的 `Optic.surfaces.trace(rays)`
-> 即使设了 `RadialAperture` 也不裁机械口径（实测 alive 恒 100%），所以 §6.8 的结论（自研裁、
+> 即使设了 `RadialAperture` 也不裁机械口径（实测 alive 恒 100%），所以 [§6.8](DOC/results/crossvalidation.md) 的结论（自研裁、
 > optiland 不裁，差 11%）不受影响。
 
 分工与理由：
@@ -646,13 +459,68 @@ conda run -n lenssim python scripts/11_conoscope.py --lens wide_angle_100fov   #
   例如 `ObjectiveUS008879901` 基于美国专利 8,879,901）。本项目**只做格式转换、定光阑与校验**，
   不改动光学参数，也不主张处方本身的权利；再分发请同时注明 optiland。
 * **口径约定**：原处方**没有机械口径**，所以库里的镜头一律不渐晕（`semi_aperture=1e6`），
-  只把**光阑按参考 EPD 反解**（`0.5·EPD·|y_stop|`）。这与"会不会照度偏高"直接相关（见 §6.8）。
+  只把**光阑按参考 EPD 反解**（`0.5·EPD·|y_stop|`）。这与"会不会照度偏高"直接相关（见 [§6.8](DOC/results/crossvalidation.md)）。
 * **关于锥光镜头**：网上**没有**公开的 conoscopic 镜头处方（只有 Zemax 知识库的 "conoscopic sensor"
   示例、Thorlabs 的 f-theta 目录镜头、以及专利）。可用做法是拿广角/鱼眼处方当前焦面锥光镜，
-  实测见 §6.10：`wide_angle_100fov` 在 34° 内满足正弦条件到 ±2%。
+  实测见 [§6.10](DOC/results/defocus-conoscope.md)：`wide_angle_100fov` 在 34° 内满足正弦条件到 ±2%。
 * **已知限制**：`ffl()`（前焦点）对 f<1 mm 的微型镜头仍不稳定（前焦点几乎贴在首面顶点，
   近轴求根退化），会返回 `nan`；这不影响视场/照度/逐光线计算，只影响"把物面放到前焦面"的用法——
-  §6.10 因此改用**平行光束**测同一张角度映射（两者等价）。
+  [§6.10](DOC/results/defocus-conoscope.md) 因此改用**平行光束**测同一张角度映射（两者等价）。
+
+### 7.11 从 Zemax / CODE V 导入镜头（`lenssim.fileio`、`scripts/12_import_lens.py`）
+
+`lens` 段的 `prescription` 不再只认本仓库的 JSON：`.zmx`（Zemax 顺序模式）与 `.seq`（CODE V）
+会按后缀自动分派到 `src/lenssim/fileio/`，转换后得到同一个 `LensSystem`，后续追迹/照度/场景
+代码一行都不用改。解析器是自研的纯 numpy 实现，**不依赖 optiland 或 ZOS-API**。
+
+```powershell
+# 导入并打印面表 + 近轴量（给了 --compare 就会逐面比对本仓库 JSON）
+conda run -n lenssim python scripts/12_import_lens.py data/import/cooke_triplet.zmx --compare data/cooke_triplet_f50.json
+
+# 转成本仓库 JSON，之后就能在 configs/*.yaml 里直接用
+conda run -n lenssim python scripts/12_import_lens.py my_lens.zmx --out data/lenses/my_lens.json
+
+# 反向导出，拿回 OpticStudio / CODE V 复核
+python -c "import sys; sys.path.insert(0,'src'); from lenssim import LensSystem; LensSystem.from_file('m.zmx').save('m.seq')"
+
+# 自检：往返一致性 / 单位换算 / 光阑规则 / 不支持面型 / 场景接入
+conda run -n lenssim python scripts/12_import_lens.py --selftest
+```
+
+场景文件里这样写（`import` 段可选）：
+
+```yaml
+lens:
+  prescription: ../data/import/cooke_triplet.zmx   # 相对场景文件或仓库根目录
+  stop: {epd: 10}                                  # 可选：覆盖文件里的光阑口径
+  import: {strict: false, glass_map: {SK16_OHARA: N-SK16}}
+  focus: {mode: geometric_best, object_distance: 300}
+```
+
+**已支持的关键字**（覆盖"镜头数据编辑器"级别的常规球面系统）：
+
+| 文件 | 解析的内容 |
+|---|---|
+| `.zmx` | `VERS/MODE/NAME/UNIT/ENPD/WAVM`、`SURF n`、`TYPE STANDARD`、`CURV`、`DISZ`、`GLAS`（含 `SCHOTT SK16` 目录前缀）、`DIAM/FLAP`、`STOP`（可写在 `SURF` 行）、`COMM`、`!` 注释行 |
+| `.seq` | `LEN/DIM/WL/TITLE/EPD/REF`、`SO n`/`S n`、`RDY/RAD`、`CUY`、`THI`、`GLA`、`SDY/APY/AP`、`STO`、`S1..S7` 区间、"一列数值对应连续面"的简写 |
+
+**转换规则**（也是导入后数字是否对得上的前提）：
+
+* **面 0 是物面**：只把它的 `DISZ`（`.seq` 里是 `SO 0 0` 后的 `THI`）当物距，像面永远是最后一个面。
+* **单位自动换算成 mm**：`UNIT MM/CM/M/INCH`、`DIM MM/IN`；`WAVM`/`WL` 统一换成 nm。
+* **光阑**：优先文件里的 `STOP`；没有就取**最小口径面**；只有 `ENPD/EPD` 而光阑无口径时用
+  `0.5·EPD·|y_stop|` 反解。用了哪条规则会写进 `system.meta["import"]["stop_rule"]`。
+* **玻璃**：走 `opticalglass` 目录，`SK16`／`N-SK16` 互认，`SCHOTT SK16` 自动挑能解析的那一段；
+  查不到的用 `--glass-map 源名=目标名` 显式映射，否则直接报错（不会悄悄当空气算）。
+* **不支持就报错**：非球面（`CONI≠0`、`PARM`、`EVENASPH`、`ASP`）、坐标断点/倾斜偏心
+  （`TYPE COORDBRK`、`YDE/XDE/ADE`）、柱面/环曲面、反射镜（`MIRROR`/`REFL`）、`MODE NONSEQ`。
+  确需近似时加 `--approximate`（YAML 里 `import: {strict: false}`），近似项会逐条记在
+  `system.meta["import"]["approximations"]`——报告里能查到哪些数不是"原样"算出来的。
+* `.len` 是 CODE V 的**二进制**镜头文件：导入时会给出明确提示，请先在 CODE V 里导出 `.seq`。
+
+自检（`results/import_selftest.md`）覆盖：JSON→`.zmx`→读回 逐面 max|Δ| = 2.3e−10 mm、ΔEFL = 3.3e−11%；
+JSON→`.seq` 逐面 2.0e−12 mm、ΔEFL = 0；`SCHOTT SK16`、`STOP` 写在 `SURF` 行、只有 ENPD、
+`UNIT INCH`、`S1..S2` 区间赋值这些写法都能正确还原；非球面/坐标断点/二进制 `.len` 能被识别并拒绝。
 
 ---
 
@@ -663,6 +531,9 @@ conda run -n lenssim python scripts/11_conoscope.py --lens wide_angle_100fov   #
   面光源的发光面积在 `sources.py` 内部换算成 m²（几何仍用 mm），避免 10⁶ 量级的单位错。
 * 坐标：z 为光轴，首面顶点 z=0，物面 z=−300；`Surface.thickness` 是"到下一面的距离"，
   因此**像距存放在最后一个镜面的 thickness 上**。
+* 离轴模块（`optics3d` / `spectrometer`）另用一套约定：光栅顶点在原点、法线 +z，
+  长度 mm、角度 **rad**（对外参数给 deg）；光栅波长内部用 **µm**（`mλ/d` 的量纲需要）
+  并与 `Element.grating_period_um` 配对。
 
 ---
 
@@ -673,12 +544,22 @@ conda run -n lenssim python scripts/11_conoscope.py --lens wide_angle_100fov   #
 3. **衍射 PSF 用近轴映射**：光阑网格 → 出瞳、平面参考波前，NA≈0.08 下误差 <1%。
 4. **机械孔径是"光束落点+0.5 mm"反推的**（处方本身不含机械图），因此渐晕只来自光阑与 20° 以外的视场。
 5. **围挡/杂光**：默认按"镜头外围有不透明环形挡板"处理（直射光被完全遮挡），挡板与光线反射、
-   镜筒内壁散射都没有建模；去掉挡板的对比见 §6.6。
+   镜筒内壁散射都没有建模；去掉挡板的对比见 [§6.6](DOC/results/emission-stray.md)。
 6. **像面视为理想平面探测器**，未计像素填充、微透镜、量子效率、散射杂光。
 7. 正向蒙特卡洛的统计噪声与光线数成反比：单像元噪声 = 1/√N_bin，报告里所有曲线都标了归一化方式。
+8. **外部模型导入只覆盖球面/平面共轴系统**：非球面、倾斜/偏心、柱面与反射镜会明确报错
+   （确需近似时 `--approximate`，近似项会记进 `meta`）；CODE V 只认文本 `.seq`，二进制 `.len` 需先导出。
+9. **`optics3d` 的元件面型只有球面/平面 + 平面反射光栅**：非球面离轴镜、柱面、任意面型的
+   通用求交还没做；C-T 的像散与彗差也没做优化校正（[§6.12](DOC/results/ct-spectrometer.md) 的 2.38 nm 就是它）。
+   光栅效率、镀膜反射率都按常数建模，没有带级次/波长/偏振的效率曲线。
+10. **没有表面散射**：`optics3d` 只有镜面/光栅/吸收三种交互，镜面粗糙度与内壁 BRDF 一律按 0 处理，
+    所以它算不出真正的散射杂光（只能算几何鬼像）。这块 optiland 的 NSQ 有 Harvey-Shack/查表
+    BRDF，但 0.6.3 的 NSQ 还没有光栅组件、且是预发布 API，两边的能力是互补而非重叠的。
+   也没有优化器（设计阶段请用 optiland/Zemax）。
 
-后续可加：真实镀膜透过率、多光谱/白光合成、MTF 与相对照度联合评估、非旋转对称（偏心/倾斜）面、
-探测器 MTF（像素积分）与噪声模型。
+后续可加：真实镀膜/光栅效率曲线（随波长与级次）、多光谱/白光合成、MTF 与相对照度联合评估、
+探测器 MTF（像素积分）与噪声模型、离轴非球面与自由曲面的求交。
+（Zemax `.zmx` / CODE V `.seq` 导入已支持，见 §7.11；离轴非顺序追迹已支持，见 [§6.12](DOC/results/ct-spectrometer.md)。）
 
 ---
 

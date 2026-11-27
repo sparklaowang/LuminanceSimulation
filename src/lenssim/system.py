@@ -150,6 +150,23 @@ class LensSystem:
         with open(path, "r", encoding="utf-8") as fh:
             return cls.from_dict(json.load(fh))
 
+    @classmethod
+    def from_file(cls, path: str | Path, **kwargs) -> "LensSystem":
+        """按后缀读入镜头模型：``.zmx``（Zemax）/ ``.seq``、``.len``（CODE V）/ ``.json``。
+
+        额外参数透传给 :func:`lenssim.fileio.read_lens`，例如
+        ``LensSystem.from_file("a.zmx", strict=False, glass_map={"SK16": "N-SK16"})``。
+        """
+        from .fileio import read_lens
+
+        return read_lens(path, **kwargs)
+
+    def save(self, path: str | Path, **kwargs) -> Path:
+        """导出模型（``.zmx`` / ``.seq`` / ``.json``），便于拿回原生软件复核。"""
+        from .fileio import write_lens
+
+        return write_lens(self, path, **kwargs)
+
     def to_dict(self) -> dict:
         d = dict(self.meta)
         d.update(
@@ -297,6 +314,9 @@ class LensSystem:
         r_stop = float(self.surfaces[si].semi_aperture)
         ys_u, us_u, _ = self._paraxial_from(si, 0.0, 1.0, wl_nm)
         ys_y, us_y, _ = self._paraxial_from(si, r_stop, 0.0, wl_nm)
+        if len(ys_u) < 2:
+            # 光阑本身就是最后一个镜面（导入的外部文件里很常见）：出瞳即光阑本身
+            return float(self.z[si]), float(abs(r_stop))
         # 用最后一个镜面（不含像面）作为参考
         y_last, u_last = ys_u[-2], us_u[-2]
         z_last = self.z[-2]

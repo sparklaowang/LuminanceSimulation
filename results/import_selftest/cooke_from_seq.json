@@ -1,0 +1,89 @@
+{
+  "prescription_from": "import:codev-seq",
+  "object_distance_mm": 300.0,
+  "wavelength_nm": 550.0,
+  "import": {
+    "format": "codev-seq",
+    "units": "MM",
+    "unit_scale_to_mm": 1.0,
+    "stop_surface": 3,
+    "stop_rule": "文件中的 STOP 标记",
+    "warnings": [],
+    "approximations": [],
+    "file": "data\\import\\cooke_triplet.seq",
+    "source_name": "Cooke 三片式 50mm F/5（Cooke 40 degree field）",
+    "object_distance_mm": 300.0,
+    "wavelengths_nm": [
+      550.0
+    ],
+    "epd_mm": 10.0
+  },
+  "name": "Cooke 三片式 50mm F/5（Cooke 40 degree field）",
+  "source": "data\\import\\cooke_triplet.seq",
+  "units": "mm",
+  "surfaces": [
+    {
+      "radius": 22.01359,
+      "thickness": 3.25896,
+      "glass": "SK16",
+      "semi_aperture": 8.85,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -435.76044,
+      "thickness": 6.00755,
+      "glass": "air",
+      "semi_aperture": 8.25,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -22.21328,
+      "thickness": 0.99997,
+      "glass": "F2",
+      "semi_aperture": 4.55,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 20.29192,
+      "thickness": 4.75041,
+      "glass": "air",
+      "semi_aperture": 3.80085130118,
+      "is_stop": true,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": 79.6836,
+      "thickness": 2.95208,
+      "glass": "SK16",
+      "semi_aperture": 7.1,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": -18.39533,
+      "thickness": 42.20778,
+      "glass": "air",
+      "semi_aperture": 7.5,
+      "is_stop": false,
+      "is_image": false,
+      "comment": ""
+    },
+    {
+      "radius": null,
+      "thickness": 0.0,
+      "glass": "air",
+      "semi_aperture": 10000.0,
+      "is_stop": false,
+      "is_image": true,
+      "comment": "像面"
+    }
+  ]
+}

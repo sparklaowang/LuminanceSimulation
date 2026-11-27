@@ -74,18 +74,18 @@ simulation:
   direct_light: true
   inflate: 1.03
 _resolved:
-  image_distance_mm: 152.762036673437
-  image_plane_z_mm: 170.73100667343698
+  image_distance_mm: 152.7620362640189
+  image_plane_z_mm: 170.7310062640189
   front_clear_radius_mm: 8.85
   focus:
     scale: 1.0
     object_distance: 60.0
     mode: geometric_best
-    image_distance_paraxial: 152.77014279735963
-    image_distance_best: 152.762036673437
-    focus_shift: -0.008106123922630104
-    rms_radius_um: 4.822376351033447
-    image_distance: 152.762036673437
+    image_distance_paraxial: 152.7701424265321
+    image_distance_best: 152.7620362640189
+    focus_shift: -0.008106162513200843
+    rms_radius_um: 4.822376009820175
+    image_distance: 152.7620362640189
   baffles:
   - kind: annulus
     name: big_mount

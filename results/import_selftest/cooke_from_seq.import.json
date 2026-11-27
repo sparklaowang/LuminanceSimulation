@@ -1,0 +1,33 @@
+{
+  "file": "data\\import\\cooke_triplet.seq",
+  "format": "codev-seq",
+  "surfaces": 6,
+  "efl_mm": 49.99998192323098,
+  "import": {
+    "format": "codev-seq",
+    "units": "MM",
+    "unit_scale_to_mm": 1.0,
+    "stop_surface": 3,
+    "stop_rule": "文件中的 STOP 标记",
+    "warnings": [],
+    "approximations": [],
+    "file": "data\\import\\cooke_triplet.seq",
+    "source_name": "Cooke 三片式 50mm F/5（Cooke 40 degree field）",
+    "object_distance_mm": 300.0,
+    "wavelengths_nm": [
+      550.0
+    ],
+    "epd_mm": 10.0
+  },
+  "compare": {
+    "surfaces": 7,
+    "max_dev_mm": 1.993516463016931e-12,
+    "glass_mismatch": [],
+    "stop_same": true,
+    "ok": true,
+    "efl_a": 49.99998192323098,
+    "efl_b": 49.99998192323098,
+    "efl_rel": 0.0
+  },
+  "out": "results\\import_selftest\\cooke_from_seq.json"
+}

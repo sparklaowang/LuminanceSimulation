@@ -1,0 +1,11 @@
+name: import_selftest
+lens:
+  prescription: 'C:/Users/spark/Documents/proj/proj/LuminanceSimulate/data/import/cooke_triplet.zmx'
+  focus: {mode: paraxial, object_distance: 300}
+spectrum: mono:550
+sources:
+  - {name: p, type: point, intensity: 1.0}
+receivers:
+  - {name: r, half_width: 0.5, bin: 0.05}
+runs: ['p -> r']
+simulation: {rays: 1e4, seed: 3}

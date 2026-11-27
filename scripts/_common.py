@@ -30,8 +30,9 @@ from lenssim.system import LensSystem  # noqa: E402
 DATA = ROOT / "data" / "cooke_triplet_f50.json"
 
 
-def load_system(path: Path | str | None = None) -> LensSystem:
-    return LensSystem.from_json(path or DATA)
+def load_system(path: Path | str | None = None, **kwargs) -> LensSystem:
+    """读入镜头：.json（本仓库）/ .zmx（Zemax）/ .seq、.len（CODE V）。"""
+    return LensSystem.from_file(path or DATA, **kwargs)
 
 
 def base_parser(desc: str) -> argparse.ArgumentParser:

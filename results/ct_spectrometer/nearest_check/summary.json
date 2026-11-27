@@ -1,0 +1,190 @@
+{
+  "design": {
+    "design": {
+      "f_mm": 100.0,
+      "alpha_deg": 30.0,
+      "lambda_c_nm": 550.0,
+      "groove_per_mm": 600.0,
+      "order": 1,
+      "offaxis_deg": 12.0,
+      "arm1_mm": null,
+      "arm2_mm": null,
+      "det_mm": null,
+      "beam_radius_mm": 9.0,
+      "mirror_aperture_mm": 40.0,
+      "grating_size_mm": 32.0,
+      "det_width_mm": 26.0,
+      "det_height_mm": 10.0,
+      "slit_width_mm": 0.02,
+      "slit_height_mm": 4.0,
+      "mirror_reflectance": 0.95,
+      "grating_efficiency": 0.75,
+      "lam_min_nm": 400.0,
+      "lam_max_nm": 700.0,
+      "period_um": 1.6666666666666667,
+      "beta_c_deg": 9.787819056713976
+    },
+    "layout": {
+      "slit_mm": [
+        -39.54715367323466,
+        0.0,
+        -12.849649158383457
+      ],
+      "m1_mm": [
+        -49.99999999999999,
+        -0.0,
+        86.60254037844388
+      ],
+      "grating_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "m2_mm": [
+        17.0,
+        0.0,
+        98.54440623394105
+      ],
+      "detector_mm": [
+        40.55011353655867,
+        0.0,
+        5.55839515737739
+      ],
+      "chief_rays": {
+        "slit_to_m1": [
+          -0.10452846326765336,
+          -0.0,
+          0.9945218953682733
+        ],
+        "m1_to_grating": [
+          0.49999999999999994,
+          0.0,
+          -0.8660254037844387
+        ],
+        "grating_to_m2": [
+          0.16999999999999998,
+          0.0,
+          0.9854440623394105
+        ],
+        "m2_to_detector": [
+          0.2455134820556695,
+          0.0,
+          -0.9693931762339264
+        ]
+      },
+      "beta_c_deg": 9.787819056713976,
+      "detector_distance_mm": 95.921875
+    },
+    "order": "sequential",
+    "mirror_focal_mm": 100.0,
+    "f_number": 5.555555555555555
+  },
+  "source": {
+    "model": "黑体 2856 K（普朗克光谱辐亮度）",
+    "radiance_peak_W_per_m2_sr_nm": 531.187862964144,
+    "band_nm": [
+      400.0,
+      700.0
+    ],
+    "d_lambda_nm": 15.0
+  },
+  "radiometry": {
+    "power_in_W": 0.00016408557267345175,
+    "power_on_detector_W": 0.00011106542200334267,
+    "throughput": 0.6768750000000001,
+    "throughput_ideal": 0.676875,
+    "peak_irradiance_W_per_m2": 29.115616402663377,
+    "peak_spectral_irradiance_W_per_m2_nm": 34.74629368934452,
+    "peak_illuminance_lx": 8249.896988703627,
+    "lit_area_mm2": 41.775000000000006
+  },
+  "geometry": {
+    "f_mm": 100.0,
+    "f_number": 5.555555555555555,
+    "beam_radius_mm": 9.0,
+    "solid_angle_sr": 0.0248074412480088,
+    "etendue_m2_sr": 1.984595299840704e-09
+  },
+  "imaging": {
+    "nm_per_mm": -16.758976748988985,
+    "dispersion_r2": 0.9999964260574246,
+    "fwhm_nm_median": 1.2171816697649167,
+    "fwhm_nm_max": 2.405386914202455,
+    "fwhm_nm_center": 0.7600382464565019,
+    "resolving_power_center": 723.6477934686111,
+    "detector_distance_mm": 95.921875,
+    "autofocus_rms_u_um": 16.43323296102269
+  },
+  "diagnostics": {
+    "elements": [
+      {
+        "element": "M1",
+        "hit": 1200,
+        "of": 1200
+      },
+      {
+        "element": "GRATING",
+        "hit": 1200,
+        "of": 1200
+      },
+      {
+        "element": "M2",
+        "hit": 1200,
+        "of": 1200
+      },
+      {
+        "element": "DETECTOR",
+        "hit": 1200,
+        "of": 1200
+      }
+    ],
+    "collimation_max_deg": 1.1711058221431674,
+    "reciprocity": [
+      {
+        "lambda_nm": 400.0,
+        "u_mm": 8.990096840916653,
+        "max_error_mm": 0.01542912497003865,
+        "mean_error_mm": 0.01542912497003865,
+        "landed_mm": [
+          [
+            -39.56249827584374,
+            0.0,
+            -12.851261941106145
+          ]
+        ],
+        "n": 1
+      },
+      {
+        "lambda_nm": 550.0,
+        "u_mm": 0.004947085371655247,
+        "max_error_mm": 0.005624339674231936,
+        "mean_error_mm": 0.005624339674231936,
+        "landed_mm": [
+          [
+            -39.552747202187675,
+            0.0,
+            -12.850237061966482
+          ]
+        ],
+        "n": 1
+      },
+      {
+        "lambda_nm": 700.0,
+        "u_mm": -8.918624569303159,
+        "max_error_mm": 0.0016147175669248824,
+        "mean_error_mm": 0.0016147175669248824,
+        "landed_mm": [
+          [
+            -39.54554780125952,
+            0.0,
+            -12.84948037443759
+          ]
+        ],
+        "n": 1
+      }
+    ],
+    "trace_order": "nearest",
+    "rays_per_wavelength": 1200,
+    "total_rays": 25200
+  }
+}

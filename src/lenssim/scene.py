@@ -241,13 +241,19 @@ def _build_detector(spec: dict, system: LensSystem) -> Detector:
 
 # ---------------------------------------------------------------------- 镜头
 def _build_system(spec: dict, root: Path) -> tuple[LensSystem, dict]:
+    import_opts = dict(spec.get("import", {}) or {})
     if "prescription" in spec:
         p = Path(str(spec["prescription"]))
         if not p.is_absolute():
             p = (root / p)
         if not p.exists():
             p = Path(__file__).resolve().parents[2] / str(spec["prescription"])
-        system = LensSystem.from_json(p)
+        # .json / .zmx / .seq 按后缀自动分派（见 lenssim.fileio）
+        system = LensSystem.from_file(
+            p,
+            strict=bool(import_opts.get("strict", True)),
+            glass_map=import_opts.get("glass_map"),
+        )
     elif "surfaces" in spec:
         surfs = [Surface.from_dict(s) for s in spec["surfaces"]]
         if not surfs[-1].is_image:
@@ -266,6 +272,8 @@ def _build_system(spec: dict, root: Path) -> tuple[LensSystem, dict]:
         system._z = np.concatenate(([0.0], np.cumsum([s.thickness for s in system.surfaces[:-1]])))
 
     info = {"scale": scale}
+    if system.meta.get("import"):
+        info["import"] = system.meta["import"]
 
     # 口径：physical diameter 或 无限远共轭 EPD
     stop = dict(spec.get("stop", {}) or {})
